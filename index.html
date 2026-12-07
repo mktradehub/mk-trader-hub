@@ -1,145 +1,41 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MK Traders AI Studio</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f5f9;color:#202638}
-header{background:#111b30;color:white;padding:22px 18px}
-.brand{font-size:23px;font-weight:bold;letter-spacing:1px}
-.sub{color:#c2c9d8;font-size:12px;margin-top:7px}
-main{padding:18px;max-width:850px;margin:auto}
-.welcome{background:linear-gradient(120deg,#17243e,#354b70);color:white;padding:23px;border-radius:17px;margin-bottom:20px}
-.welcome h2{margin:0 0 8px;font-size:22px}
-.welcome p{font-size:13px;color:#d6ddeb}
-.tag{display:inline-block;background:#e8c77c;color:#202638;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:bold}
-h3{font-size:17px;margin:23px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;padding:17px;border-radius:14px;box-shadow:0 3px 14px #15213a0b}
-.stat{font-size:25px;font-weight:bold;color:#192944}
-.small{font-size:12px;color:#777;margin-top:6px}
-.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
-.item{background:white;border:1px solid #e8eaf0;border-radius:13px;padding:16px;text-align:left;color:#202638;font-size:14px;font-weight:bold}
-.item span{display:block;font-size:24px;margin-bottom:9px}
-button{cursor:pointer}
-button:active{opacity:.75}
-.section{background:white;border-radius:15px;padding:18px;margin-top:18px}
-input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #dce0e8;border-radius:9px;font-size:14px}
-.action{background:#172943;color:white;border:0;padding:12px 17px;border-radius:9px;font-weight:bold}
-.gold{background:#dfbd76;color:#172238}
-.hidden{display:none}
-.product{padding:12px 0;border-bottom:1px solid #eee;font-size:14px}
-footer{text-align:center;padding:25px;color:#858b98;font-size:12px}
-.notice{font-size:12px;color:#747b89;line-height:1.6}
-</style>
-</head>
-<body>
-<header>
-<div class="brand">MK TRADER HUB</div>
-<div class="sub">FASHION • QUALITY • TRUST</div>
-</header>
-
-<main>
-<div class="welcome">
-<span class="tag">AI POWERED BUSINESS PLATFORM</span>
-<h2>Welcome to MK Traders AI Studio</h2>
-<p>Manage your saree business, products, inventory and sales in one place.</p>
-</div>
-
-<h3>Business Overview</h3>
-<div class="grid">
-<div class="card"><div class="stat" id="totalProducts">0</div><div class="small">Total Products</div></div>
-<div class="card"><div class="stat" id="totalStock">0</div><div class="small">Total Stock</div></div>
-<div class="card"><div class="stat" id="totalSales">₹0</div><div class="small">Total Sales</div></div>
-<div class="card"><div class="stat" id="totalOrders">0</div><div class="small">Orders Recorded</div></div>
-</div>
-
-<h3>Business Management</h3>
-<div class="menu">
-<button class="item" onclick="show('photo')"><span>📸</span>AI Photo Studio</button>
-<button class="item" onclick="show('catalogue')"><span>👗</span>Saree Catalogue</button>
-<button class="item" onclick="show('listing')"><span>✍️</span>AI Listing & SEO</button>
-<button class="item" onclick="show('meesho')"><span>🛍️</span>Meesho Manager</button>
-<button class="item" onclick="show('stock')"><span>📦</span>Stock Management</button>
-<button class="item" onclick="show('sales')"><span>💰</span>Sales & Profit</button>
-<button class="item" onclick="show('family')"><span>👨‍👩‍👧‍👦</span>Family Workspace</button>
-<button class="item" onclick="show('social')"><span>📱</span>Instagram Manager</button>
-<button class="item" onclick="show('orders')"><span>🧾</span>Order Management</button>
-<button class="item" onclick="show('account')"><span>👤</span>Personal Accounts</button>
-</div>
-
-<div id="details" class="section">
-<h3>🚀 Your Business Studio</h3>
-<p class="notice">Select any business feature above to get started. Your business journey starts here!</p>
-</div>
-
-<div class="section">
-<h3>📋 Add New Saree Product</h3>
-<label>Product Name</label>
-<input id="pname" placeholder="e.g. Premium Silk Saree">
-<label>Purchase / Selling Price (₹)</label>
-<input id="pprice" type="number" placeholder="Selling price">
-<label>Available Stock</label>
-<input id="pstock" type="number" placeholder="Quantity">
-<button class="action gold" onclick="addProduct()">+ Add Product</button>
-<div id="products"></div>
-</div>
-
-<footer>
-MK TRADER HUB © 2026<br>
-Powered by MK Traders AI Studio
-</footer>
-</main>
-
-<script>
-let products=JSON.parse(localStorage.getItem('mkproducts')||'[]');
-let sales=Number(localStorage.getItem('mksales')||0);
-let orders=Number(localStorage.getItem('mkorders')||0);
-
-function update(){
-document.getElementById('totalProducts').innerText=products.length;
-document.getElementById('totalStock').innerText=products.reduce((a,p)=>a+p.stock,0);
-document.getElementById('totalSales').innerText='₹'+sales;
-document.getElementById('totalOrders').innerText=orders;
-document.getElementById('products').innerHTML=products.map((p,i)=>
-`<div class="product"><b>${p.name}</b><br>Price: ₹${p.price} | Stock: ${p.stock}
-<br><button onclick="removeProduct(${i})">Remove</button></div>`).join('');
-localStorage.setItem('mkproducts',JSON.stringify(products));
-}
-function addProduct(){
-let name=document.getElementById('pname').value.trim();
-let price=Number(document.getElementById('pprice').value);
-let stock=Number(document.getElementById('pstock').value);
-if(!name||price<=0||stock<0){alert('Please enter valid product details');return}
-products.push({name,price,stock});
-document.getElementById('pname').value='';
-document.getElementById('pprice').value='';
-document.getElementById('pstock').value='';
-update();
-alert('Product added successfully!');
-}
-function removeProduct(i){
-if(confirm('Remove this product?')){products.splice(i,1);update()}
-}
-function show(f){
-const data={
-photo:['📸 AI Saree Photo Studio','Upload your original saree photos. AI model photography and background editing will be added through an AI service integration.'],
-catalogue:['👗 Saree Catalogue Maker','Organise original photos and create premium product catalogue layouts.'],
-listing:['✍️ AI Listing & SEO Writer','Prepare product titles, descriptions, keywords and SEO content.'],
-meesho:['🛍️ Meesho Manager','Manage MK Trader Hub product details and listing information for Meesho.'],
-stock:['📦 Stock Management','View all products and available stock.'],
-sales:['💰 Sales & Profit','Your recorded sales: ₹'+sales+'. Profit tracking and purchase-cost records will be added.'],
-family:['👨‍👩‍👧‍👦 Family Shared Workspace','Plan shared access for family members, team roles and common business records.'],
-social:['📱 Instagram Manager','Prepare Instagram captions, hashtags, reels ideas and promotional content.'],
-orders:['🧾 Order Management','Total recorded orders: '+orders+'. Order tracking and status management will be added.'],
-account:['👤 Personal Accounts','Plan individual accounts and secure sign-in for each family member.']
-};
-document.getElementById('details').innerHTML='<h3>'+data[f][0]+'</h3><p>'+data[f][1]+'</p><p class="notice">This is the initial dashboard version. Cloud, AI and multi-user features require further integration.</p>';
-}
-update();
-</script>
-</body>
-</html>
+import unittest, io, base64, json, zipfile, threading, urllib.request, urllib.error, os
+from unittest.mock import patch
+from PIL import Image
+import app
+class StudioTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.env=patch.dict(os.environ,{'STUDIO_PASSWORD':'','GEMINI_API_KEY':''}); cls.env.start()
+        cls.server=app.ThreadingHTTPServer(('127.0.0.1',0),app.Handler); threading.Thread(target=cls.server.serve_forever,daemon=True).start(); cls.url='http://127.0.0.1:'+str(cls.server.server_port)
+        b=io.BytesIO(); Image.new('RGB',(150,100),'maroon').save(b,'JPEG'); cls.photo=base64.b64encode(b.getvalue()).decode()
+    @classmethod
+    def tearDownClass(cls): cls.server.shutdown(); cls.server.server_close(); cls.env.stop()
+    def post(self,path,data):
+        return urllib.request.urlopen(urllib.request.Request(self.url+'/api/'+path,data=json.dumps(data).encode(),headers={'Content-Type':'application/json'}))
+    def test_frontend(self):
+        for path in ['/','/style.css','/studio.js','/api/status']:
+            with urllib.request.urlopen(self.url+path) as r: self.assertEqual(r.status,200)
+    def test_all_nine_mocked(self):
+        payload={'candidates':[{'content':{'parts':[{'inlineData':{'data':self.photo}}]}}]}
+        with patch('app.call',return_value=payload) as call:
+            for i in range(9):
+                with self.post('generate',{'photos':[self.photo]*2,'view':i,'front':self.photo}) as r: result=json.load(r)
+                with Image.open(io.BytesIO(base64.b64decode(result['image']))) as im: self.assertEqual(im.size,(2048,2048))
+            self.assertEqual(call.call_count,9)
+    def test_metadata_mocked(self):
+        with patch('app.call',return_value={'candidates':[{'content':{'parts':[{'text':'{"title":"Test saree","fabric":"Unknown"}'}]}}]}):
+            with self.post('metadata',{'photos':[self.photo]*3}) as r: self.assertEqual(json.load(r)['fabric'],'Unknown')
+    def test_zip(self):
+        with self.post('zip',{'images':{str(i):self.photo for i in range(9)},'listing':{'title':'Test'}}) as r:
+            with zipfile.ZipFile(io.BytesIO(r.read())) as z: self.assertEqual(len(z.namelist()),10); self.assertEqual(json.loads(z.read('listing.json'))['title'],'Test')
+    def test_missing_key(self):
+        with self.assertRaises(urllib.error.HTTPError) as e: self.post('generate',{'photos':[self.photo]*2,'view':0})
+        self.assertEqual(e.exception.code,400); self.assertIn('GEMINI_API_KEY',e.exception.read().decode())
+    def test_invalid_upload(self):
+        with self.assertRaises(urllib.error.HTTPError) as e: self.post('generate',{'photos':[self.photo],'view':0})
+        self.assertEqual(e.exception.code,400)
+    def test_auth(self):
+        with patch.dict(os.environ,{'STUDIO_PASSWORD':'test-password'}):
+            with self.assertRaises(urllib.error.HTTPError) as e: urllib.request.urlopen(self.url+'/api/status')
+            self.assertEqual(e.exception.code,401)
+if __name__=='__main__': unittest.main()
