@@ -4,87 +4,142 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MK Trader Hub | AI Studio</title>
+<title>MK Traders AI Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f6f4;color:#202820;font-family:Arial,sans-serif}
-header{background:#102c24;color:white;padding:25px 20px;border-radius:0 0 22px 22px}
-.logo{font-size:25px;font-weight:bold;letter-spacing:1px;color:#e6c77b}
-header p{color:#d5e0d9;font-size:13px}
-main{padding:20px;max-width:700px;margin:auto}
-h2{font-size:20px;margin-top:25px}
-.welcome{font-size:14px;color:#68756d}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:white;padding:17px;border-radius:14px;border:1px solid #e6e9e5}
-.number{font-size:27px;font-weight:bold;color:#176344;margin-top:8px}
-.small{font-size:12px;color:#7b847d}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{background:white;border:1px solid #e5e9e4;border-radius:14px;padding:17px;text-align:left;color:#193c2d;font-size:15px;font-weight:bold}
-.item span{display:block;font-size:25px;margin-bottom:12px}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f5f9;color:#202638}
+header{background:#111b30;color:white;padding:22px 18px}
+.brand{font-size:23px;font-weight:bold;letter-spacing:1px}
+.sub{color:#c2c9d8;font-size:12px;margin-top:7px}
+main{padding:18px;max-width:850px;margin:auto}
+.welcome{background:linear-gradient(120deg,#17243e,#354b70);color:white;padding:23px;border-radius:17px;margin-bottom:20px}
+.welcome h2{margin:0 0 8px;font-size:22px}
+.welcome p{font-size:13px;color:#d6ddeb}
+.tag{display:inline-block;background:#e8c77c;color:#202638;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:bold}
+h3{font-size:17px;margin:23px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:17px;border-radius:14px;box-shadow:0 3px 14px #15213a0b}
+.stat{font-size:25px;font-weight:bold;color:#192944}
+.small{font-size:12px;color:#777;margin-top:6px}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.item{background:white;border:1px solid #e8eaf0;border-radius:13px;padding:16px;text-align:left;color:#202638;font-size:14px;font-weight:bold}
+.item span{display:block;font-size:24px;margin-bottom:9px}
 button{cursor:pointer}
-button:active{opacity:.7}
-button.primary{background:#176344;color:white;border:0;padding:13px 18px;border-radius:10px;font-weight:bold}
-footer{text-align:center;color:#818981;font-size:12px;padding:30px}
+button:active{opacity:.75}
+.section{background:white;border-radius:15px;padding:18px;margin-top:18px}
+input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #dce0e8;border-radius:9px;font-size:14px}
+.action{background:#172943;color:white;border:0;padding:12px 17px;border-radius:9px;font-weight:bold}
+.gold{background:#dfbd76;color:#172238}
+.hidden{display:none}
+.product{padding:12px 0;border-bottom:1px solid #eee;font-size:14px}
+footer{text-align:center;padding:25px;color:#858b98;font-size:12px}
+.notice{font-size:12px;color:#747b89;line-height:1.6}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">MK TRADER HUB</div>
- <p>FASHION • QUALITY • TRUST</p>
- <div style="margin-top:25px;font-size:21px">AI BUSINESS STUDIO</div>
- <p>Welcome to your business dashboard</p>
+<div class="brand">MK TRADER HUB</div>
+<div class="sub">FASHION • QUALITY • TRUST</div>
 </header>
+
 <main>
- <h2>Business Overview</h2>
- <p class="welcome">Manage your saree business in one place.</p>
- <div class="stats">
-  <div class="card">
-   <div class="small">Total Listings</div>
-   <div class="number">110</div>
-  </div>
-  <div class="card">
-   <div class="small">Weekly Orders</div>
-   <div class="number">2–3+</div>
-  </div>
-  <div class="card">
-   <div class="small">Products</div>
-   <div class="number">Sarees</div>
-  </div>
-  <div class="card">
-   <div class="small">Store</div>
-   <div class="number" style="font-size:19px">Meesho</div>
-  </div>
- </div>
+<div class="welcome">
+<span class="tag">AI POWERED BUSINESS PLATFORM</span>
+<h2>Welcome to MK Traders AI Studio</h2>
+<p>Manage your saree business, products, inventory and sales in one place.</p>
+</div>
 
- <h2>AI Business Tools</h2>
- <div class="menu">
-  <button class="item" onclick="show('photo')"><span>📸</span>AI Photo Studio</button>
-  <button class="item" onclick="show('listing')"><span>✍️</span>AI Listing Writer</button>
-  <button class="item" onclick="show('meesho')"><span>🛍️</span>Meesho Manager</button>
-  <button class="item" onclick="show('stock')"><span>📦</span>Stock Manager</button>
-  <button class="item" onclick="show('sales')"><span>📊</span>Sales Reports</button>
-  <button class="item" onclick="show('family')"><span>👨‍👩‍👦</span>Family Accounts</button>
- </div>
+<h3>Business Overview</h3>
+<div class="grid">
+<div class="card"><div class="stat" id="totalProducts">0</div><div class="small">Total Products</div></div>
+<div class="card"><div class="stat" id="totalStock">0</div><div class="small">Total Stock</div></div>
+<div class="card"><div class="stat" id="totalSales">₹0</div><div class="small">Total Sales</div></div>
+<div class="card"><div class="stat" id="totalOrders">0</div><div class="small">Orders Recorded</div></div>
+</div>
 
- <section id="details" class="card" style="margin-top:20px">
-  <h2>Welcome to MK Traders AI Studio</h2>
-  <p class="welcome">Your business tools will appear here. Select a feature above to explore.</p>
- </section>
+<h3>Business Management</h3>
+<div class="menu">
+<button class="item" onclick="show('photo')"><span>📸</span>AI Photo Studio</button>
+<button class="item" onclick="show('catalogue')"><span>👗</span>Saree Catalogue</button>
+<button class="item" onclick="show('listing')"><span>✍️</span>AI Listing & SEO</button>
+<button class="item" onclick="show('meesho')"><span>🛍️</span>Meesho Manager</button>
+<button class="item" onclick="show('stock')"><span>📦</span>Stock Management</button>
+<button class="item" onclick="show('sales')"><span>💰</span>Sales & Profit</button>
+<button class="item" onclick="show('family')"><span>👨‍👩‍👧‍👦</span>Family Workspace</button>
+<button class="item" onclick="show('social')"><span>📱</span>Instagram Manager</button>
+<button class="item" onclick="show('orders')"><span>🧾</span>Order Management</button>
+<button class="item" onclick="show('account')"><span>👤</span>Personal Accounts</button>
+</div>
+
+<div id="details" class="section">
+<h3>🚀 Your Business Studio</h3>
+<p class="notice">Select any business feature above to get started. Your business journey starts here!</p>
+</div>
+
+<div class="section">
+<h3>📋 Add New Saree Product</h3>
+<label>Product Name</label>
+<input id="pname" placeholder="e.g. Premium Silk Saree">
+<label>Purchase / Selling Price (₹)</label>
+<input id="pprice" type="number" placeholder="Selling price">
+<label>Available Stock</label>
+<input id="pstock" type="number" placeholder="Quantity">
+<button class="action gold" onclick="addProduct()">+ Add Product</button>
+<div id="products"></div>
+</div>
+
+<footer>
+MK TRADER HUB © 2026<br>
+Powered by MK Traders AI Studio
+</footer>
 </main>
-<footer>MK TRADER HUB © 2026<br>Powered by MK Traders AI Studio</footer>
+
 <script>
-function show(feature){
- const content={
- photo:["AI Saree Photo Studio","Upload 2 original saree photos. Our planned AI tool will help create 6–7 catalogue images, including model photos."],
- listing:["AI Listing & Bio Writer","Create product titles, descriptions, Instagram captions and hashtags."],
- meesho:["Meesho Manager","Manage your MK Trader Hub catalogue and prepare product information for Meesho."],
- stock:["Stock Manager","Track saree stock and product quantities."],
- sales:["Sales Reports","Track weekly orders, sales, returns and business expenses."],
- family:["Family Accounts","A shared workspace with separate family logins."]
- };
- document.getElementById("details").innerHTML=
- "<h2>"+content[feature][0]+"</h2><p class='welcome'>"+content[feature][1]+"</p><p class='small'>Feature setup is coming next.</p>";
+let products=JSON.parse(localStorage.getItem('mkproducts')||'[]');
+let sales=Number(localStorage.getItem('mksales')||0);
+let orders=Number(localStorage.getItem('mkorders')||0);
+
+function update(){
+document.getElementById('totalProducts').innerText=products.length;
+document.getElementById('totalStock').innerText=products.reduce((a,p)=>a+p.stock,0);
+document.getElementById('totalSales').innerText='₹'+sales;
+document.getElementById('totalOrders').innerText=orders;
+document.getElementById('products').innerHTML=products.map((p,i)=>
+`<div class="product"><b>${p.name}</b><br>Price: ₹${p.price} | Stock: ${p.stock}
+<br><button onclick="removeProduct(${i})">Remove</button></div>`).join('');
+localStorage.setItem('mkproducts',JSON.stringify(products));
 }
+function addProduct(){
+let name=document.getElementById('pname').value.trim();
+let price=Number(document.getElementById('pprice').value);
+let stock=Number(document.getElementById('pstock').value);
+if(!name||price<=0||stock<0){alert('Please enter valid product details');return}
+products.push({name,price,stock});
+document.getElementById('pname').value='';
+document.getElementById('pprice').value='';
+document.getElementById('pstock').value='';
+update();
+alert('Product added successfully!');
+}
+function removeProduct(i){
+if(confirm('Remove this product?')){products.splice(i,1);update()}
+}
+function show(f){
+const data={
+photo:['📸 AI Saree Photo Studio','Upload your original saree photos. AI model photography and background editing will be added through an AI service integration.'],
+catalogue:['👗 Saree Catalogue Maker','Organise original photos and create premium product catalogue layouts.'],
+listing:['✍️ AI Listing & SEO Writer','Prepare product titles, descriptions, keywords and SEO content.'],
+meesho:['🛍️ Meesho Manager','Manage MK Trader Hub product details and listing information for Meesho.'],
+stock:['📦 Stock Management','View all products and available stock.'],
+sales:['💰 Sales & Profit','Your recorded sales: ₹'+sales+'. Profit tracking and purchase-cost records will be added.'],
+family:['👨‍👩‍👧‍👦 Family Shared Workspace','Plan shared access for family members, team roles and common business records.'],
+social:['📱 Instagram Manager','Prepare Instagram captions, hashtags, reels ideas and promotional content.'],
+orders:['🧾 Order Management','Total recorded orders: '+orders+'. Order tracking and status management will be added.'],
+account:['👤 Personal Accounts','Plan individual accounts and secure sign-in for each family member.']
+};
+document.getElementById('details').innerHTML='<h3>'+data[f][0]+'</h3><p>'+data[f][1]+'</p><p class="notice">This is the initial dashboard version. Cloud, AI and multi-user features require further integration.</p>';
+}
+update();
 </script>
 </body>
 </html>
