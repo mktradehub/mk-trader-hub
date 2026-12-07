@@ -1,41 +1,329 @@
-import unittest, io, base64, json, zipfile, threading, urllib.request, urllib.error, os
-from unittest.mock import patch
-from PIL import Image
-import app
-class StudioTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.env=patch.dict(os.environ,{'STUDIO_PASSWORD':'','GEMINI_API_KEY':''}); cls.env.start()
-        cls.server=app.ThreadingHTTPServer(('127.0.0.1',0),app.Handler); threading.Thread(target=cls.server.serve_forever,daemon=True).start(); cls.url='http://127.0.0.1:'+str(cls.server.server_port)
-        b=io.BytesIO(); Image.new('RGB',(150,100),'maroon').save(b,'JPEG'); cls.photo=base64.b64encode(b.getvalue()).decode()
-    @classmethod
-    def tearDownClass(cls): cls.server.shutdown(); cls.server.server_close(); cls.env.stop()
-    def post(self,path,data):
-        return urllib.request.urlopen(urllib.request.Request(self.url+'/api/'+path,data=json.dumps(data).encode(),headers={'Content-Type':'application/json'}))
-    def test_frontend(self):
-        for path in ['/','/style.css','/studio.js','/api/status']:
-            with urllib.request.urlopen(self.url+path) as r: self.assertEqual(r.status,200)
-    def test_all_nine_mocked(self):
-        payload={'candidates':[{'content':{'parts':[{'inlineData':{'data':self.photo}}]}}]}
-        with patch('app.call',return_value=payload) as call:
-            for i in range(9):
-                with self.post('generate',{'photos':[self.photo]*2,'view':i,'front':self.photo}) as r: result=json.load(r)
-                with Image.open(io.BytesIO(base64.b64decode(result['image']))) as im: self.assertEqual(im.size,(2048,2048))
-            self.assertEqual(call.call_count,9)
-    def test_metadata_mocked(self):
-        with patch('app.call',return_value={'candidates':[{'content':{'parts':[{'text':'{"title":"Test saree","fabric":"Unknown"}'}]}}]}):
-            with self.post('metadata',{'photos':[self.photo]*3}) as r: self.assertEqual(json.load(r)['fabric'],'Unknown')
-    def test_zip(self):
-        with self.post('zip',{'images':{str(i):self.photo for i in range(9)},'listing':{'title':'Test'}}) as r:
-            with zipfile.ZipFile(io.BytesIO(r.read())) as z: self.assertEqual(len(z.namelist()),10); self.assertEqual(json.loads(z.read('listing.json'))['title'],'Test')
-    def test_missing_key(self):
-        with self.assertRaises(urllib.error.HTTPError) as e: self.post('generate',{'photos':[self.photo]*2,'view':0})
-        self.assertEqual(e.exception.code,400); self.assertIn('GEMINI_API_KEY',e.exception.read().decode())
-    def test_invalid_upload(self):
-        with self.assertRaises(urllib.error.HTTPError) as e: self.post('generate',{'photos':[self.photo],'view':0})
-        self.assertEqual(e.exception.code,400)
-    def test_auth(self):
-        with patch.dict(os.environ,{'STUDIO_PASSWORD':'test-password'}):
-            with self.assertRaises(urllib.error.HTTPError) as e: urllib.request.urlopen(self.url+'/api/status')
-            self.assertEqual(e.exception.code,401)
-if __name__=='__main__': unittest.main()
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111b30">
+<title>MK Traders AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;color:#18243a;font-family:Arial,sans-serif}
+header{background:#111b30;color:white;padding:22px 18px}
+header h1{margin:0;font-size:25px}
+header p{color:#d0d8e8;margin:8px 0 0;font-size:13px}
+main{max-width:950px;margin:auto;padding:16px}
+.hero{background:linear-gradient(120deg,#192743,#40577f);color:white;padding:25px;border-radius:20px;margin-bottom:20px}
+.hero h2{font-size:24px;margin:10px 0}
+.hero p{color:#d8e1ef}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:18px;border-radius:17px;box-shadow:0 3px 15px #15213b0b;margin-bottom:14px}
+.stat{font-size:29px;font-weight:bold;margin:8px 0}
+h3{margin:8px 0 15px}
+h2.section{font-size:20px;margin-top:25px}
+button{border:0;border-radius:10px;padding:12px 16px;background:#dfbd72;color:#172137;font-weight:bold;cursor:pointer}
+button.dark{background:#192943;color:white}
+button.red{background:#ffe6e6;color:#a32929}
+button.small{padding:8px 11px;font-size:12px}
+input,select,textarea{width:100%;padding:14px;margin:7px 0 13px;border:1px solid #d9deea;border-radius:10px;font-size:15px;background:white;color:#18243a}
+label{font-size:14px;font-weight:bold}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.nav button{background:white;border:1px solid #e0e3ea;padding:13px 5px}
+.nav button.active{background:#192943;color:white}
+.page{display:none}
+.page.active{display:block}
+.item{border-bottom:1px solid #eee;padding:13px 0}
+.item:last-child{border:0}
+.muted{color:#818999;font-size:13px}
+.pill{background:#e9f2e9;color:#27743c;border-radius:20px;padding:5px 9px;font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+footer{text-align:center;color:#89909c;padding:25px;font-size:13px}
+.empty{color:#9299a7;text-align:center;padding:20px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.nav{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>MK TRADER HUB</h1>
+<p>FASHION • QUALITY • TRUST</p>
+</header>
+<main>
+<div class="hero">
+<span class="pill">AI POWERED BUSINESS PLATFORM</span>
+<h2>Welcome to MK Traders AI Studio</h2>
+<p>Manage your saree business, products, inventory and sales in one place.</p>
+</div>
+
+<h2 class="section">Business Overview</h2>
+<div class="grid">
+<div class="card"><div class="muted">Total Products</div><div class="stat" id="totalProducts">0</div></div>
+<div class="card"><div class="muted">Total Stock</div><div class="stat" id="totalStock">0</div></div>
+<div class="card"><div class="muted">Total Sales</div><div class="stat" id="totalSales">₹0</div></div>
+<div class="card"><div class="muted">Orders Recorded</div><div class="stat" id="totalOrders">0</div></div>
+</div>
+
+<div class="nav">
+<button class="active" onclick="showPage('dashboard',this)">🏠 Home</button>
+<button onclick="showPage('products',this)">📦 Products</button>
+<button onclick="showPage('sales',this)">🛍️ Sales</button>
+<button onclick="showPage('accounts',this)">💰 Accounts</button>
+<button onclick="showPage('catalogue',this)">👗 Catalogue</button>
+<button onclick="showPage('seo',this)">✍️ AI SEO</button>
+</div>
+
+<section id="dashboard" class="page active">
+<div class="card">
+<h3>Business Management</h3>
+<div class="grid">
+<button class="dark" onclick="showPage('products')">📦 Manage Products</button>
+<button class="dark" onclick="showPage('sales')">🛍️ Record Sale</button>
+<button class="dark" onclick="showPage('accounts')">💰 Accounts</button>
+<button class="dark" onclick="showPage('catalogue')">👗 View Catalogue</button>
+</div>
+</div>
+<div class="card">
+<h3>Recent Sales</h3>
+<div id="recentSales" class="empty">No sales recorded yet.</div>
+</div>
+<div class="card">
+<h3>Data Backup</h3>
+<p class="muted">Download a backup of your business data.</p>
+<button onclick="backupData()">Download Backup</button>
+</div>
+</section>
+
+<section id="products" class="page">
+<div class="card">
+<h3>📋 Add New Saree Product</h3>
+<label>Product Name</label>
+<input id="pname" placeholder="e.g. Premium Silk Saree">
+<label>Purchase Price (₹)</label>
+<input id="purchase" type="number" min="0" placeholder="Purchase price">
+<label>Selling Price (₹)</label>
+<input id="selling" type="number" min="0" placeholder="Selling price">
+<label>Available Stock</label>
+<input id="stock" type="number" min="0" placeholder="Quantity">
+<label>Product Image URL (optional)</label>
+<input id="photo" placeholder="Image URL">
+<button onclick="addProduct()">+ Add Product</button>
+</div>
+<div class="card">
+<h3>Product Inventory</h3>
+<input id="productSearch" placeholder="Search products..." oninput="renderProducts()">
+<div id="productList"></div>
+</div>
+</section>
+
+<section id="sales" class="page">
+<div class="card">
+<h3>🛒 Record New Sale</h3>
+<label>Select Product</label>
+<select id="saleProduct"></select>
+<label>Quantity</label>
+<input id="saleQty" type="number" min="1" value="1">
+<label>Customer Name (optional)</label>
+<input id="customer" placeholder="Customer name">
+<button onclick="addSale()">Record Sale</button>
+</div>
+<div class="card">
+<h3>Order & Sales History</h3>
+<div id="salesList"></div>
+</div>
+</section>
+
+<section id="accounts" class="page">
+<div class="card">
+<h3>💰 Personal Accounts</h3>
+<label>Transaction Type</label>
+<select id="accountType">
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+</select>
+<label>Description</label>
+<input id="accountDescription" placeholder="e.g. Shop rent, personal expense">
+<label>Amount (₹)</label>
+<input id="accountAmount" type="number" min="0">
+<button onclick="addTransaction()">Save Transaction</button>
+</div>
+<div class="grid">
+<div class="card"><div class="muted">Total Income</div><div class="stat" id="incomeTotal">₹0</div></div>
+<div class="card"><div class="muted">Total Expenses</div><div class="stat" id="expenseTotal">₹0</div></div>
+</div>
+<div class="card">
+<h3>Transaction History</h3>
+<div id="transactionList"></div>
+</div>
+</section>
+
+<section id="catalogue" class="page">
+<div class="card">
+<h3>👗 Saree Catalogue</h3>
+<p class="muted">Your available products and selling prices.</p>
+<div id="catalogueList"></div>
+</div>
+</section>
+
+<section id="seo" class="page">
+<div class="card">
+<h3>✍️ AI Listing & SEO Writer</h3>
+<label>Product Name</label>
+<input id="seoName" placeholder="Silk Saree">
+<label>Fabric / Material</label>
+<input id="seoFabric" placeholder="Banarasi Silk">
+<label>Colour</label>
+<input id="seoColor" placeholder="Royal Blue">
+<label>Special Features</label>
+<textarea id="seoFeatures" placeholder="Design, embroidery, occasion..."></textarea>
+<button onclick="generateSEO()">Generate Listing</button>
+<label>Generated Product Title & Description</label>
+<textarea id="seoOutput" rows="8" placeholder="Your listing will appear here..."></textarea>
+<button class="dark" onclick="copySEO()">Copy Listing</button>
+<p class="muted">This is a built-in listing template. Live AI generation requires AI API integration.</p>
+</div>
+</section>
+</main>
+<footer>
+MK TRADER HUB © 2026<br>
+Powered by MK Traders AI Studio
+</footer>
+
+<script>
+let products=JSON.parse(localStorage.getItem('mk_products')||'[]');
+let sales=JSON.parse(localStorage.getItem('mk_sales')||'[]');
+let transactions=JSON.parse(localStorage.getItem('mk_transactions')||'[]');
+
+function save(){
+localStorage.setItem('mk_products',JSON.stringify(products));
+localStorage.setItem('mk_sales',JSON.stringify(sales));
+localStorage.setItem('mk_transactions',JSON.stringify(transactions));
+update();
+}
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+update();
+}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function addProduct(){
+let name=document.getElementById('pname').value.trim();
+let purchase=Number(document.getElementById('purchase').value);
+let selling=Number(document.getElementById('selling').value);
+let stock=Number(document.getElementById('stock').value);
+let photo=document.getElementById('photo').value.trim();
+if(!name||document.getElementById('purchase').value===''||document.getElementById('selling').value===''||document.getElementById('stock').value===''||purchase<0||selling<0||stock<0){
+alert('Please enter valid product details');return;
+}
+products.push({id:Date.now(),name,purchase,selling,stock,photo});
+save();
+['pname','purchase','selling','stock','photo'].forEach(id=>document.getElementById(id).value='');
+alert('Product added successfully!');
+}
+function deleteProduct(id){
+if(!confirm('Delete this product?'))return;
+products=products.filter(p=>p.id!==id);save();
+}
+function renderProducts(){
+let q=(document.getElementById('productSearch')?.value||'').toLowerCase();
+let list=products.filter(p=>p.name.toLowerCase().includes(q));
+document.getElementById('productList').innerHTML=list.length?list.map(p=>`
+<div class="item">
+<div class="row"><b>${escapeHTML(p.name)}</b><span class="pill">${p.stock} in stock</span></div>
+<p class="muted">Purchase: ${money(p.purchase)} · Selling: ${money(p.selling)}</p>
+<div class="actions"><button class="small red" onclick="deleteProduct(${p.id})">Delete</button></div>
+</div>`).join(''):'<div class="empty">No products found.</div>';
+}
+function addSale(){
+let id=Number(document.getElementById('saleProduct').value);
+let qty=Number(document.getElementById('saleQty').value);
+let p=products.find(x=>x.id===id);
+if(!p||!Number.isInteger(qty)||qty<1||qty>p.stock){alert('Please select a product and valid quantity.');return;}
+let customer=document.getElementById('customer').value.trim();
+p.stock-=qty;
+sales.unshift({id:Date.now(),name:p.name,qty,amount:p.selling*qty,cost:p.purchase*qty,customer,date:new Date().toLocaleString()});
+save();
+document.getElementById('saleQty').value=1;
+document.getElementById('customer').value='';
+alert('Sale recorded successfully!');
+}
+function renderSales(){
+document.getElementById('salesList').innerHTML=sales.length?sales.map(s=>`
+<div class="item"><b>${escapeHTML(s.name)}</b>
+<div class="muted">${escapeHTML(s.date)} · Qty: ${s.qty}</div>
+<div class="row"><b>${money(s.amount)}</b><span>${escapeHTML(s.customer||'Walk-in customer')}</span></div></div>`).join(''):'<div class="empty">No orders recorded yet.</div>';
+document.getElementById('recentSales').innerHTML=sales.slice(0,4).map(s=>`<div class="item">${escapeHTML(s.name)} · ${money(s.amount)}</div>`).join('')||'No sales recorded yet.';
+}
+function addTransaction(){
+let type=document.getElementById('accountType').value;
+let description=document.getElementById('accountDescription').value.trim();
+let amount=Number(document.getElementById('accountAmount').value);
+if(!description||!Number.isFinite(amount)||amount<=0){alert('Enter valid transaction details');return;}
+transactions.unshift({id:Date.now(),type,description,amount,date:new Date().toLocaleString()});
+save();
+document.getElementById('accountDescription').value='';
+document.getElementById('accountAmount').value='';
+alert('Transaction saved!');
+}
+function renderTransactions(){
+document.getElementById('transactionList').innerHTML=transactions.map(t=>`
+<div class="item row"><div><b>${escapeHTML(t.description)}</b><div class="muted">${escapeHTML(t.date)}</div></div><b>${t.type==='income'?'+':'-'}${money(t.amount)}</b></div>`).join('')||'<div class="empty">No transactions yet.</div>';
+let income=transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+let expense=transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+document.getElementById('incomeTotal').textContent=money(income);
+document.getElementById('expenseTotal').textContent=money(expense);
+}
+function renderCatalogue(){
+document.getElementById('catalogueList').innerHTML=products.map(p=>`
+<div class="item">
+${p.photo?`<img src="${escapeHTML(p.photo)}" alt="" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px">`:''}
+<b>${escapeHTML(p.name)}</b>
+<div class="row"><span>${money(p.selling)}</span><span class="pill">${p.stock>0?'Available':'Out of stock'}</span></div>
+</div>`).join('')||'<div class="empty">Add products to create your catalogue.</div>';
+}
+function generateSEO(){
+let name=document.getElementById('seoName').value.trim();
+let fabric=document.getElementById('seoFabric').value.trim();
+let color=document.getElementById('seoColor').value.trim();
+let features=document.getElementById('seoFeatures').value.trim();
+if(!name){alert('Enter product name');return;}
+document.getElementById('seoOutput').value=
+`${name} | ${fabric} Saree | ${color} Colour
+
+Discover the elegance of our ${name}, crafted with ${fabric||'quality fabric'} in a beautiful ${color||'classic'} colour.
+
+Features: ${features||'Elegant design and stylish look'}
+
+Perfect for festive occasions, celebrations and gifting.
+
+Shop with MK TRADER HUB – Fashion, Quality & Trust.
+
+Keywords: ${name}, ${fabric} saree, ${color} saree, women ethnic wear, designer saree, MK Trader Hub.`;
+}
+function copySEO(){
+let el=document.getElementById('seoOutput');
+if(!el.value){alert('Generate a listing first');return;}
+el.select();document.execCommand('copy');alert('Listing copied!');
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function backupData(){
+let data={products,sales,transactions};
+let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+let url=URL.createObjectURL(blob);
+let a=document.createElement('a');a.href=url;a.download='MK-Trader-Hub-Backup.json';a.click();URL.revokeObjectURL(url);
+}
+function update(){
+document.getElementById('totalProducts').textContent=products.length;
+document.getElementById('totalStock').textContent=products.reduce((a,p)=>a+p.stock,0);
+document.getElementById('totalSales').textContent=money(sales.reduce((a,s)=>a+s.amount,0));
+document.getElementById('totalOrders').textContent=sales.length;
+document.getElementById('saleProduct').innerHTML=products.map(p=>`<option value="${p.id}">${escapeHTML(p.name)} (${p.stock} available)</option>`).join('')||'<option value="">No products available</option>';
+renderProducts();renderSales();renderTransactions();renderCatalogue();
+}
+update();
+</script>
+</body>
+</html>
