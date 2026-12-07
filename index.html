@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MK Trader Hub | AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f4;color:#202820;font-family:Arial,sans-serif}
+header{background:#102c24;color:white;padding:25px 20px;border-radius:0 0 22px 22px}
+.logo{font-size:25px;font-weight:bold;letter-spacing:1px;color:#e6c77b}
+header p{color:#d5e0d9;font-size:13px}
+main{padding:20px;max-width:700px;margin:auto}
+h2{font-size:20px;margin-top:25px}
+.welcome{font-size:14px;color:#68756d}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:17px;border-radius:14px;border:1px solid #e6e9e5}
+.number{font-size:27px;font-weight:bold;color:#176344;margin-top:8px}
+.small{font-size:12px;color:#7b847d}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:white;border:1px solid #e5e9e4;border-radius:14px;padding:17px;text-align:left;color:#193c2d;font-size:15px;font-weight:bold}
+.item span{display:block;font-size:25px;margin-bottom:12px}
+button{cursor:pointer}
+button:active{opacity:.7}
+button.primary{background:#176344;color:white;border:0;padding:13px 18px;border-radius:10px;font-weight:bold}
+footer{text-align:center;color:#818981;font-size:12px;padding:30px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">MK TRADER HUB</div>
+ <p>FASHION • QUALITY • TRUST</p>
+ <div style="margin-top:25px;font-size:21px">AI BUSINESS STUDIO</div>
+ <p>Welcome to your business dashboard</p>
+</header>
+<main>
+ <h2>Business Overview</h2>
+ <p class="welcome">Manage your saree business in one place.</p>
+ <div class="stats">
+  <div class="card">
+   <div class="small">Total Listings</div>
+   <div class="number">110</div>
+  </div>
+  <div class="card">
+   <div class="small">Weekly Orders</div>
+   <div class="number">2–3+</div>
+  </div>
+  <div class="card">
+   <div class="small">Products</div>
+   <div class="number">Sarees</div>
+  </div>
+  <div class="card">
+   <div class="small">Store</div>
+   <div class="number" style="font-size:19px">Meesho</div>
+  </div>
+ </div>
+
+ <h2>AI Business Tools</h2>
+ <div class="menu">
+  <button class="item" onclick="show('photo')"><span>📸</span>AI Photo Studio</button>
+  <button class="item" onclick="show('listing')"><span>✍️</span>AI Listing Writer</button>
+  <button class="item" onclick="show('meesho')"><span>🛍️</span>Meesho Manager</button>
+  <button class="item" onclick="show('stock')"><span>📦</span>Stock Manager</button>
+  <button class="item" onclick="show('sales')"><span>📊</span>Sales Reports</button>
+  <button class="item" onclick="show('family')"><span>👨‍👩‍👦</span>Family Accounts</button>
+ </div>
+
+ <section id="details" class="card" style="margin-top:20px">
+  <h2>Welcome to MK Traders AI Studio</h2>
+  <p class="welcome">Your business tools will appear here. Select a feature above to explore.</p>
+ </section>
+</main>
+<footer>MK TRADER HUB © 2026<br>Powered by MK Traders AI Studio</footer>
+<script>
+function show(feature){
+ const content={
+ photo:["AI Saree Photo Studio","Upload 2 original saree photos. Our planned AI tool will help create 6–7 catalogue images, including model photos."],
+ listing:["AI Listing & Bio Writer","Create product titles, descriptions, Instagram captions and hashtags."],
+ meesho:["Meesho Manager","Manage your MK Trader Hub catalogue and prepare product information for Meesho."],
+ stock:["Stock Manager","Track saree stock and product quantities."],
+ sales:["Sales Reports","Track weekly orders, sales, returns and business expenses."],
+ family:["Family Accounts","A shared workspace with separate family logins."]
+ };
+ document.getElementById("details").innerHTML=
+ "<h2>"+content[feature][0]+"</h2><p class='welcome'>"+content[feature][1]+"</p><p class='small'>Feature setup is coming next.</p>";
+}
+</script>
+</body>
+</html>
