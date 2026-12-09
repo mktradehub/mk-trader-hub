@@ -185,7 +185,7 @@
      <div class="photo-output-card"><b>07 · Fabric texture</b><span>Waiting for generation.</span></div>
      <div class="photo-output-card"><b>08 · Premium product view</b><span>Waiting for generation.</span></div>
     </div>
-    <div class="notice" id="photoAiNotice">AI backend is connected. Add your private OpenAI API key in Supabase Edge Function Secrets before generating. Image generation uses paid API credits; eight images make eight separate generation requests. Check your API billing first.</div>AI image generation is not connected yet. This upload step is ready, but the 8 final images will not be fabricated or duplicated. A secure image-generation service must be connected before the Generate 8 photos action can produce real new views and model photos.</div>
+    <div class="notice" id="photoAiNotice">AI photo generation is paused to avoid paid API charges. Uploading photos here does not send them to an AI service. The 8 planned views are placeholders only; no duplicate or fake catalogue images will be created. Manual editing and 2048 × 2048 downloads are free to use.</div>
     <button class="btn dark" type="button" disabled title="AI generation is paused until you explicitly approve paid API use">AI generation paused — no paid requests</button>
    </div>
    <div class="photo-studio">
@@ -291,7 +291,7 @@ async function loadPhotoFiles(input){
   photoImage=photoSources[0].img;
   renderPhotoSources();drawPhotoPreview();
   $('photoStatus').textContent=photoSources.length+' original photo(s) loaded. Selected photo 1 is shown in the manual editor.';
-  $('photoAiNotice').textContent=photoSources.length>=2?'Your '+photoSources.length+' source photos are ready. The AI service is connected; generation requires an OpenAI API key in Supabase Secrets. Eight separate images use paid API credits.':'Upload 2 or 3 photos of this same saree.';
+  $('photoAiNotice').textContent=photoSources.length>=2?'Your '+photoSources.length+' original photos are loaded in this browser. No AI request has been sent. Paid AI generation remains paused; you can use the manual editor and free PNG download.':'Upload 2 or 3 photos of this same saree. No AI request will be sent.';
  }catch(e){clearPhotoSources();renderPhotoSources();toast(e.message||'Could not load these photos.',true)}
 }
 function renderPhotoSources(){
