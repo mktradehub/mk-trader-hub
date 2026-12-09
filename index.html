@@ -260,32 +260,51 @@ function drawPhotoPreview(){drawPhoto(800)}
 async function downloadPhotoPack(){
  if(!photoImage){toast('Upload or select a product photo first.',true);return}
  if(!window.JSZip){toast('The image pack library did not load. Refresh and try again.',true);return}
- const variants=[['01-White','#ffffff'],['02-Soft-Grey','#f2f2f2'],['03-Warm-Ivory','#fff8ed'],['04-Soft-Blush','#f8edf1'],['05-Pale-Blue','#edf3fa'],['06-Clean-White-Extra-Space','#ffffff']];
+ // Six clearly distinguishable catalogue layouts. These are edited variations of
+ // the uploaded photo, not AI-generated new camera angles or model photographs.
+ const variants=[
+  {name:'01-Clean-White',bg:'#ffffff',pad:.15,border:'#e8e8e8',label:''},
+  {name:'02-Soft-Grey-Mat',bg:'#e7e9ed',pad:.22,border:'#ffffff',label:''},
+  {name:'03-Warm-Ivory-Frame',bg:'#fff3df',pad:.18,border:'#d8c6a6',label:''},
+  {name:'04-Blush-Editorial',bg:'#f7e5eb',pad:.26,border:'#ffffff',label:''},
+  {name:'05-Pale-Blue-Frame',bg:'#e5eff9',pad:.20,border:'#ffffff',label:''},
+  {name:'06-Premium-Brand-Layout',bg:'#f5f1e8',pad:.30,border:'#b99b63',label:'MK TRADER HUB'}
+ ];
  const zip=new JSZip(),size=2048;
- const padBase=Number($('photoPadding').value)/100;
  const iw=photoImage.naturalWidth||photoImage.width,ih=photoImage.naturalHeight||photoImage.height;
  const rot=(Number($('photoRotation').value)||0)*Math.PI/180;
  const sw=Math.abs(Math.cos(rot))*iw+Math.abs(Math.sin(rot))*ih,sh=Math.abs(Math.sin(rot))*iw+Math.abs(Math.cos(rot))*ih;
  const fit=$('photoFit').value,brightness=Number($('photoBrightness').value),contrast=Number($('photoContrast').value),saturation=Number($('photoSaturation').value);
- $('photoStatus').textContent='Preparing six consistent catalogue images…';
+ $('photoStatus').textContent='Preparing six visibly different catalogue layouts…';
  for(let i=0;i<variants.length;i++){
-  const [name,bg]=variants[i],canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
-  const ctx=canvas.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,size,size);
-  const pad=size*(i===5?Math.min(.22,padBase+.08):padBase),avail=size-2*pad;
-  const scale=fit==='cover'?Math.max(avail/sw,avail/sh):Math.min(avail/sw,avail/sh),w=iw*scale,h=ih*scale;
-  ctx.save();ctx.translate(size/2,size/2);ctx.rotate(rot);
+  const v=variants[i],canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+  const ctx=canvas.getContext('2d');ctx.fillStyle=v.bg;ctx.fillRect(0,0,size,size);
+  const labelSpace=v.label?150:0,pad=size*v.pad,availW=size-2*pad,availH=size-2*pad-labelSpace;
+  const scale=fit==='cover'?Math.max(availW/sw,availH/sh):Math.min(availW/sw,availH/sh),w=iw*scale,h=ih*scale;
+  const centerY=v.label?size/2-55:size/2;
+  ctx.save();ctx.translate(size/2,centerY);ctx.rotate(rot);
   ctx.filter='brightness('+brightness+'%) contrast('+contrast+'%) saturate('+saturation+'%)';
-  if($('photoShadow').checked){ctx.shadowColor='rgba(20,30,45,.18)';ctx.shadowBlur=size*.022;ctx.shadowOffsetY=size*.012}
+  if($('photoShadow').checked){ctx.shadowColor='rgba(20,30,45,.22)';ctx.shadowBlur=size*.025;ctx.shadowOffsetY=size*.014}
   ctx.drawImage(photoImage,-w/2,-h/2,w,h);ctx.restore();
+  // A visible frame around the image makes the six layouts distinguishable
+  // even when the source photo already contains its own background.
+  const left=(size-w)/2,top=centerY-h/2;
+  ctx.save();ctx.shadowColor='transparent';ctx.lineWidth= i===2||i===5 ? 7 : 4;ctx.strokeStyle=v.border;
+  ctx.strokeRect(left,top,w,h);ctx.restore();
+  if(v.label){
+   ctx.fillStyle='#8b7043';ctx.font='600 42px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText(v.label,size/2,size-82);
+   ctx.fillStyle='#b99b63';ctx.fillRect(size*.34,size-132,size*.32,3);
+  }
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!blob){toast('Could not render '+name+'.',true);return}
-  zip.file(name+'.png',blob);
+  if(!blob){toast('Could not render '+v.name+'.',true);return}
+  zip.file(v.name+'.png',blob);
  }
  const out=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(out),a=document.createElement('a');
  a.href=url;a.download='MK-Trader-6-Image-Catalogue-Pack.zip';document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),3000);
- $('photoStatus').textContent='Six 2048 × 2048 catalogue variations are ready. The original product appearance is preserved; only background and spacing vary.';
- toast('6-image catalogue pack downloaded.');
+ $('photoStatus').textContent='Six distinct 2048 × 2048 layout variations are ready. They use your original photo; new angles and model-wearing photos require AI image generation.';
+ toast('6 different catalogue layouts downloaded.');
 }
 function downloadPhoto(){if(!photoImage){toast('Upload or select a product photo first.',true);return}drawPhoto(2048);$('photoCanvas').toBlob(blob=>{if(!blob){toast('Could not export this image.',true);drawPhotoPreview();return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MK-Trader-Product-Photo-2048.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('2048 × 2048 product photo downloaded.');drawPhotoPreview()},'image/png')}
 async function savePhotoToCloud(){if(!photoImage){toast('Upload or select a product photo first.',true);return}const productId=$('photoProduct').value;if(!productId){toast('Select the product that should receive this image.',true);return}if(!workspace||!user){toast('Please sign in before saving images.',true);return}const old=images.find(x=>x.product_id===productId);const path=workspace.id+'/'+productId+'/'+Date.now()+'-edited.png';$('photoStatus').textContent='Preparing 2048 × 2048 image for secure cloud upload…';drawPhoto(2048);const blob=await new Promise(resolve=>$('photoCanvas').toBlob(resolve,'image/png'));drawPhotoPreview();if(!blob){toast('Image export failed.',true);return}if(blob.size>10*1024*1024){toast('Edited image exceeds the 10 MB cloud limit. Reduce the source image or settings.',true);return}const upload=await db.storage.from('mk-product-images').upload(path,blob,{contentType:'image/png',upsert:false});if(upload.error){toast('Cloud upload failed: '+upload.error.message,true);return}let saved;if(old)saved=await db.from('product_images').update({image_url:path,image_type:'storage'}).eq('id',old.id).eq('workspace_id',workspace.id);else saved=await db.from('product_images').insert({workspace_id:workspace.id,product_id:productId,image_url:path,image_type:'storage'});if(saved.error){await db.storage.from('mk-product-images').remove([path]);toast('Image uploaded but product link failed: '+saved.error.message,true);return}if(old?.image_type==='storage'&&old.image_url)await db.storage.from('mk-product-images').remove([old.image_url]);await loadAll();$('photoStatus').textContent='Private cloud image saved and linked to '+(products.find(p=>p.id===productId)?.title||'product')+'.';toast('Product image saved securely to Supabase.')}
