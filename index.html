@@ -55,6 +55,7 @@
    <button data-page="inventory" onclick="showPage('inventory',this)">Inventory</button>
    <button data-page="orders" onclick="showPage('orders',this)">Orders & Sales</button>
    <button data-page="accounts" onclick="showPage('accounts',this)">Accounts</button>
+   <button data-page="team" onclick="showPage('team',this)">Family Workspace</button>
    <button data-page="listings" onclick="showPage('listings',this)">Listing Studio</button>
    <button data-page="catalogue" onclick="showPage('catalogue',this)">Catalogue</button>
    <button data-page="photoStudio" onclick="showPage('photoStudio',this)">Photo Studio</button>
@@ -145,6 +146,24 @@
    </div>
    <div class="panel"><div class="panel-head"><h2>Transaction history</h2></div><div id="transactionsTable"></div></div>
   </section>
+  <section id="team" class="page">
+   <div class="two-col">
+    <div class="panel"><div class="panel-head"><h2>Invite a family member</h2><span class="badge">Shared workspace</span></div>
+     <p class="muted">Invite someone by email. They must accept the email invitation before signing in. Everyone in this workspace shares the same business records.</p>
+     <div class="field"><label>Family member email</label><input id="teamInviteEmail" type="email" placeholder="family@example.com"></div>
+     <div class="field"><label>Workspace role</label><select id="teamInviteRole"><option value="member">Member — daily business work</option><option value="admin">Admin — manage team and workspace</option></select></div>
+     <button id="teamInviteBtn" class="btn dark" onclick="inviteTeamMember()">Send invitation</button>
+     <div class="notice">Owner can invite Admins or Members. Admins can invite Members only. Email delivery depends on Supabase Auth email settings.</div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Workspace permissions</h2><span id="teamMyRole" class="badge">Loading role…</span></div>
+     <p class="muted">Owner: full control, including team roles. Admin: manage Members and daily operations. Member: work with shared products, stock, orders and accounts.</p>
+     <div class="notice">Only the Owner can promote or demote Admins. The Owner cannot be removed from this screen.</div>
+    </div>
+   </div>
+   <div class="panel"><div class="panel-head"><h2>Family workspace members</h2><button class="btn soft mini" onclick="loadTeam()">Refresh list</button></div>
+    <div id="teamMemberTable"><div class="empty">Loading team members…</div></div>
+   </div>
+  </section>
   <section id="listings" class="page">
    <div class="two-col">
     <div class="panel"><div class="panel-head"><h2>Listing Studio</h2><span class="badge">Marketplace draft</span></div>
@@ -216,7 +235,7 @@
 <script>
 const SUPABASE_URL='https://vxqijckaniibjhbpwhre.supabase.co';
 const SUPABASE_KEY='sb_publishable_BN5G47jNYY2f2E5ertem6A_PxltptmJ';
-let db=null,user=null,workspace=null,authMode='signin',products=[],orders=[],transactions=[],movements=[],listings=[],images=[],orderItems=[],photoImage=null,photoObjectUrl=null,photoSources=[],photoOutputs=[],photoGenerating=false,editListingId=null;
+let db=null,user=null,workspace=null,workspaceRole='member',teamMembers=[],authMode='signin',products=[],orders=[],transactions=[],movements=[],listings=[],images=[],orderItems=[],photoImage=null,photoObjectUrl=null,photoSources=[],photoOutputs=[],photoGenerating=false,editListingId=null;
 const $=id=>document.getElementById(id);
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const clean=n=>String(n??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -227,11 +246,55 @@ function toggleAuth(){authMode=authMode==='signin'?'signup':'signin';$('authSubm
 async function handleAuth(){if(!db){setAuthMessage('Connection could not start. Refresh the page and try again.',true);return}const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<6){setAuthMessage('Enter a valid email and a password with at least 6 characters.',true);return}$('authSubmit').disabled=true;try{let result;if(authMode==='signup')result=await db.auth.signUp({email,password});else result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(authMode==='signup'&&!result.data.session){setAuthMessage('Account created. Check your email to confirm it, then sign in.');return}if(result.data.session)await startWorkspace(result.data.session.user)}catch(e){setAuthMessage(e.message||'Authentication failed.',true)}finally{$('authSubmit').disabled=false}}
 async function signOut(){if(db)await db.auth.signOut();user=null;workspace=null;products=[];orders=[];transactions=[];movements=[];listings=[];$('appView').classList.add('hidden');$('authView').classList.remove('hidden');setAuthMessage('You have signed out.')}
 async function startWorkspace(currentUser){user=currentUser;$('userEmail').textContent=user.email||'Signed in';$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});try{await ensureWorkspace();await loadAll();toast('Workspace ready. Your cloud data is connected.')}catch(e){toast(e.message||'Could not load workspace',true)}}
-async function ensureWorkspace(){const {data:members,error}=await db.from('workspace_members').select('workspace_id,role').eq('user_id',user.id).limit(1);if(error)throw error;if(members&&members.length){const r=await db.from('workspaces').select('id,name').eq('id',members[0].workspace_id).single();if(r.error)throw r.error;workspace=r.data;return}const made=await db.from('workspaces').insert({name:'MK Traders Workspace',owner_id:user.id}).select('id,name').single();if(made.error)throw made.error;workspace=made.data}
+async function ensureWorkspace(){const {data:members,error}=await db.from('workspace_members').select('workspace_id,role').eq('user_id',user.id).limit(1);if(error)throw error;if(members&&members.length){const r=await db.from('workspaces').select('id,name').eq('id',members[0].workspace_id).single();if(r.error)throw r.error;workspace=r.data;workspaceRole=members[0].role;return}const made=await db.from('workspaces').insert({name:'MK Traders Workspace',owner_id:user.id}).select('id,name').single();if(made.error)throw made.error;workspace=made.data;workspaceRole='owner'}
 async function loadAll(){const wid=workspace.id;const results=await Promise.all([db.from('products').select('*').eq('workspace_id',wid).order('created_at',{ascending:false}),db.from('orders').select('*').eq('workspace_id',wid).order('created_at',{ascending:false}),db.from('account_transactions').select('*').eq('workspace_id',wid).order('occurred_at',{ascending:false}),db.from('inventory_movements').select('*').eq('workspace_id',wid).order('created_at',{ascending:false}).limit(80),db.from('listing_drafts').select('*').eq('workspace_id',wid).order('created_at',{ascending:false}),db.from('product_images').select('*').eq('workspace_id',wid).order('created_at',{ascending:false}),db.from('order_items').select('order_id,product_id,quantity,price,products(title,cost_price),orders!inner(workspace_id,created_at)').eq('orders.workspace_id',wid)]);for(const r of results)if(r.error)throw r.error;products=results[0].data||[];orders=results[1].data||[];transactions=results[2].data||[];movements=results[3].data||[];listings=results[4].data||[];images=results[5].data||[];orderItems=results[6].data||[];for(const im of images){if(im.image_type==='storage'&&im.image_url){const signed=await db.storage.from('mk-product-images').createSignedUrl(im.image_url,3600);im.signed_url=signed.data?.signedUrl||''}}products.forEach(p=>{const im=images.find(x=>x.product_id===p.id);p.image_url=im?(im.image_type==='storage'?im.signed_url:im.image_url):''});refresh()}
 function refresh(){renderDashboard();renderProducts();renderSelects();renderInventory();renderOrders();renderAccounts();renderListings();renderCatalogue()}
-function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(btn&&btn.dataset.page!==id)btn.classList.add('active')}
-function itemProduct(it){return Array.isArray(it.products)?it.products[0]:it.products||{}}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(btn&&btn.dataset.page!==id)btn.classList.add('active');if(id==='team')loadTeam()}
+async function teamAction(payload){
+ const {data,error}=await db.functions.invoke('workspace-team',{body:{workspace_id:workspace.id,...payload}});
+ if(error)throw error;if(data?.error)throw new Error(data.error);return data;
+}
+async function loadTeam(){
+ if(!workspace||!user)return;
+ $('teamMyRole').textContent=workspaceRole.toUpperCase();
+ try{
+  const data=await teamAction({action:'list_members'});
+  teamMembers=data.members||[];workspaceRole=data.caller_role||workspaceRole;
+  $('teamMyRole').textContent=workspaceRole.toUpperCase();
+  $('teamInviteRole').disabled=workspaceRole!=='owner';
+  $('teamInviteBtn').disabled=!['owner','admin'].includes(workspaceRole);
+  $('teamInviteEmail').disabled=!['owner','admin'].includes(workspaceRole);
+  renderTeam();
+ }catch(e){$('teamMemberTable').innerHTML='<div class="empty">Could not load team: '+clean(e.message||'Please try again.')+'</div>'}
+}
+function renderTeam(){
+ const rows=teamMembers.map(m=>{
+  const self=m.user_id===user.id,owner=m.role==='owner';
+  const select=workspaceRole==='owner'&&!self&&!owner?'<select onchange="changeTeamRole(\''+m.user_id+'\',this.value)"><option value="member" '+(m.role==='member'?'selected':'')+'>Member</option><option value="admin" '+(m.role==='admin'?'selected':'')+'>Admin</option></select>':'<span class="badge">'+clean(m.role)+'</span>';
+  const remove=!self&&!owner&&(workspaceRole==='owner'||(workspaceRole==='admin'&&m.role==='member'));
+  return '<tr><td><b>'+clean(m.email)+'</b>'+(self?' <span class="badge green">You</span>':'')+'</td><td>'+select+'</td><td>'+dateText(m.created_at)+'</td><td>'+(remove?'<button class="btn danger mini" onclick="removeTeamMember(\''+m.user_id+'\')">Remove</button>':'—')+'</td></tr>';
+ }).join('');
+ $('teamMemberTable').innerHTML=rows?'<div class="table-wrap"><table><thead><tr><th>Member email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">No team members found.</div>';
+}
+async function inviteTeamMember(){
+ const email=$('teamInviteEmail').value.trim(),role=$('teamInviteRole').value;
+ if(!email){toast('Enter the family member email first.',true);return}
+ $('teamInviteBtn').disabled=true;
+ try{const data=await teamAction({action:'invite',email,role});$('teamInviteEmail').value='';toast(data.message||'Invitation sent.');await loadTeam()}
+ catch(e){toast(e.message||'Invitation failed. Check Auth email settings.',true)}
+ finally{$('teamInviteBtn').disabled=false}
+}
+async function changeTeamRole(userId,role){
+ if(!confirm('Change this member role to '+role+'?')){await loadTeam();return}
+ try{const data=await teamAction({action:'update_role',user_id:userId,role});toast(data.message||'Role updated.');await loadTeam()}
+ catch(e){toast(e.message||'Could not update role.',true);await loadTeam()}
+}
+async function removeTeamMember(userId){
+ if(!confirm('Remove this person from the shared workspace? Their own account will not be deleted.'))return;
+ try{const data=await teamAction({action:'remove_member',user_id:userId});toast(data.message||'Member removed.');await loadTeam()}
+ catch(e){toast(e.message||'Could not remove member.',true)}
+}
+\nfunction itemProduct(it){return Array.isArray(it.products)?it.products[0]:it.products||{}}
 function itemProfit(it){const p=itemProduct(it);return (Number(it.price||0)-Number(p.cost_price||0))*Number(it.quantity||0)}
 function renderDashboard(){const stock=products.reduce((s,p)=>s+Number(p.stock_qty||0),0),sales=orders.reduce((s,o)=>s+Number(o.total_amount||0),0);$('statProducts').textContent=products.filter(p=>p.status!=='archived').length;$('statStock').textContent=stock;$('statSales').textContent=money(sales);$('statOrders').textContent=orders.length;$('recentOrders').innerHTML=orders.slice(0,5).map(o=>'<div class="split" style="padding:10px 0;border-bottom:1px solid #f0f2f6"><div><b style="font-size:12px">'+clean(o.customer_name||'Walk-in customer')+'</b><div class="muted">'+clean(o.platform||'other')+' · '+dateText(o.created_at)+'</div></div><b>'+money(o.total_amount)+'</b></div>').join('')||'<div class="empty">No orders yet. Record your first sale.</div>';const low=products.filter(p=>p.status!=='archived'&&Number(p.stock_qty||0)<=5);$('stockAlerts').innerHTML=low.length?low.slice(0,6).map(p=>'<div class="split" style="padding:9px 0;border-bottom:1px solid #f0f2f6"><span style="font-size:12px">'+clean(p.title)+'</span><span class="badge '+(Number(p.stock_qty)===0?'red':'gold')+'">'+Number(p.stock_qty||0)+' left</span></div>').join(''):'<div class="empty">No low-stock alerts.</div>';const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1),monthOrders=orders.filter(o=>new Date(o.created_at)>=monthStart),monthSales=monthOrders.reduce((s,o)=>s+Number(o.total_amount||0),0),monthItems=orderItems.filter(it=>{const o=Array.isArray(it.orders)?it.orders[0]:it.orders;return new Date(o?.created_at||0)>=monthStart}),monthProfit=monthItems.reduce((s,it)=>s+itemProfit(it),0),units=monthItems.reduce((s,it)=>s+Number(it.quantity||0),0);$('growthMetrics').innerHTML='<div class="stat-card"><div class="stat-top">This month sales</div><div class="stat-value">'+money(monthSales)+'</div><div class="stat-note">'+monthOrders.length+' orders this month</div></div><div class="stat-card"><div class="stat-top">Estimated gross profit</div><div class="stat-value '+(monthProfit>=0?'money-positive':'money-negative')+'">'+money(monthProfit)+'</div><div class="stat-note">Before fees and expenses</div></div><div class="stat-card"><div class="stat-top">Units sold</div><div class="stat-value">'+units+'</div><div class="stat-note">This month</div></div>';const grouped={};orderItems.forEach(it=>{const p=itemProduct(it),name=p.title||'Product';if(!grouped[name])grouped[name]={qty:0,revenue:0};grouped[name].qty+=Number(it.quantity||0);grouped[name].revenue+=Number(it.quantity||0)*Number(it.price||0)});const top=Object.entries(grouped).sort((a,b)=>b[1].qty-a[1].qty).slice(0,5);$('topProductList').innerHTML=top.length?top.map(([name,v])=>'<div class="split" style="padding:9px 0;border-bottom:1px solid #f0f2f6"><span style="font-size:12px">'+clean(name)+'</span><span class="muted">'+v.qty+' sold · '+money(v.revenue)+'</span></div>').join(''):'<div class="empty">Your best sellers will appear after the first orders.</div>'}
 function renderProducts(){const q=($('productSearch')?.value||'').toLowerCase();const rows=products.filter(p=>(p.title||'').toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q));$('productCount').textContent=products.length+' products';$('productTable').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Cost</th><th>Price</th><th>Actions</th></tr></thead><tbody>'+rows.map(p=>'<tr><td><b>'+clean(p.title)+'</b><div class="muted">'+clean(p.sku||'No SKU')+' · '+clean(p.category||'')+'</div></td><td><span class="badge '+(Number(p.stock_qty)<=5?'gold':'green')+'">'+Number(p.stock_qty||0)+'</span></td><td>'+money(p.cost_price)+'</td><td>'+money(p.selling_price)+'</td><td><div class="row-actions"><button class="btn soft mini" onclick="editProduct(\''+p.id+'\')">Edit</button><button class="btn danger mini" onclick="archiveProduct(\''+p.id+'\')">Archive</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No products found. Add your first product.</div>'}
