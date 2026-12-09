@@ -357,8 +357,25 @@ async function saveProduct(){
  else{r=await db.from('products').insert(body).select('id').single();if(!r.error)productId=r.data.id}
  if(r.error){toast(r.error.message,true);return}
  const imageUrl=$('pImage').value.trim(),existingImage=images.find(x=>x.product_id===productId);
- if(imageUrl){let im;if(existingImage&&imageUrl!==existingImage.image_url)im=await db.from('product_images').update({image_url:imageUrl}).eq('id',existingImage.id).eq('workspace_id',workspace.id);else if(!existingImage)im=await db.from('product_images').insert({workspace_id:workspace.id,product_id:productId,image_url:imageUrl,image_type:'original'});if(im?.error){toast('Product saved, but image URL could not be saved: '+im.error.message,true);await loadAll();return}}
- else if(existingImage){const im=await db.from('product_images').delete().eq('id',existingImage.id).eq('workspace_id',workspace.id);if(im.error){toast('Product saved, but old image could not be removed: '+im.error.message,true);await loadAll();return}}
+ if(imageUrl){
+  // Keep the private Storage path when the form still contains its temporary signed URL.
+  const unchangedPrivateImage=existingImage?.image_type==='storage'&&previous?.image_url===imageUrl;
+  let im;
+  if(!unchangedPrivateImage&&existingImage&&imageUrl!==existingImage.image_url){
+   const oldStoragePath=existingImage.image_type==='storage'?existingImage.image_url:null;
+   im=await db.from('product_images').update({image_url:imageUrl,image_type:'original'}).eq('id',existingImage.id).eq('workspace_id',workspace.id);
+   if(im?.error){toast('Product saved, but image URL could not be saved: '+im.error.message,true);await loadAll();return}
+   if(oldStoragePath){const removed=await db.storage.from('mk-product-images').remove([oldStoragePath]);if(removed.error)toast('New image saved, but the old private image file could not be cleaned up.',true)}
+  }else if(!existingImage){
+   im=await db.from('product_images').insert({workspace_id:workspace.id,product_id:productId,image_url:imageUrl,image_type:'original'});
+   if(im?.error){toast('Product saved, but image URL could not be saved: '+im.error.message,true);await loadAll();return}
+  }
+ }else if(existingImage){
+  const oldStoragePath=existingImage.image_type==='storage'?existingImage.image_url:null;
+  const im=await db.from('product_images').delete().eq('id',existingImage.id).eq('workspace_id',workspace.id);
+  if(im.error){toast('Product saved, but old image could not be removed: '+im.error.message,true);await loadAll();return}
+  if(oldStoragePath){const removed=await db.storage.from('mk-product-images').remove([oldStoragePath]);if(removed.error)toast('Image link removed, but its old private file could not be cleaned up.',true)}
+ }
  const stockDelta=qty-(id?oldQty:0);
  if(stockDelta!==0){const movement=await db.from('inventory_movements').insert({workspace_id:workspace.id,product_id:productId,quantity_change:stockDelta,reason:id?'Product stock adjustment':'Opening stock'});if(movement.error){await loadAll();resetProductForm();toast('Product saved, but stock history could not be recorded: '+movement.error.message,true);return}}
  await loadAll();resetProductForm();toast(id?'Product and stock history updated':'Product and opening stock saved')
