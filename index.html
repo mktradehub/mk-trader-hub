@@ -535,48 +535,8 @@ function downloadGeneratedPhoto(id){
  const out=photoOutputs.find(x=>x.id===id);if(!out)return;
  const a=document.createElement('a');a.href=out.url;a.download=out.file;document.body.appendChild(a);a.click();a.remove();
 }
-function imageAsDataUrl(source){
- return new Promise((resolve,reject)=>{
-  const max=1400,scale=Math.min(1,max/Math.max(source.img.naturalWidth,source.img.naturalHeight));
-  const canvas=document.createElement('canvas');canvas.width=Math.round(source.img.naturalWidth*scale);canvas.height=Math.round(source.img.naturalHeight*scale);
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source.img,0,0,canvas.width,canvas.height);
-  try{resolve(canvas.toDataURL('image/jpeg',.84))}catch(e){reject(e)}
- });
-}
-function base64ToBlob(dataUrl){
- const parts=dataUrl.split(','),mime=parts[0].match(/:(.*?);/)[1],raw=atob(parts[1]),bytes=new Uint8Array(raw.length);
- for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
- return new Blob([bytes],{type:mime});
-}
-async function requestAiCatalogueGeneration(){
- if(photoGenerating)return;
- if(photoSources.length<2||photoSources.length>3){toast('Please upload 2 or 3 photos of the same saree first.',true);return}
- if(!user||!db){toast('Please sign in before generating catalogue photos.',true);return}
- const agree=window.confirm('This will send your 2–3 saree photos to the AI image service and make 8 separate image-generation requests. OpenAI API credits will be charged to your API account. Continue?');
- if(!agree)return;
- photoGenerating=true;photoOutputs.forEach(x=>URL.revokeObjectURL(x.url));photoOutputs=[];renderPhotoOutputs();
- const btn=document.querySelector('#photoStudio button[onclick="requestAiCatalogueGeneration()"]');if(btn){btn.disabled=true;btn.textContent='Generating 8 photos…'}
- try{
-  const refs=await Promise.all(photoSources.map(imageAsDataUrl));
-  for(let i=0;i<PHOTO_VIEWS.length;i++){
-   const v=PHOTO_VIEWS[i];
-   $('photoAiNotice').textContent='Generating '+(i+1)+' of 8: '+v.title+'. Please keep this page open. Each image is generated separately using all your original saree photos.';
-   const result=await db.functions.invoke('saree-catalogue',{body:{workspace_id:workspace.id,view:v.id,images:refs.map(data=>({data}))}});
-   if(result.error)throw new Error(result.error.message||'Could not contact the secure AI service.');
-   if(!result.data?.image)throw new Error(result.data?.error||'AI service returned no image.');
-   const blob=base64ToBlob(result.data.image),url=URL.createObjectURL(blob);
-   photoOutputs.push({id:v.id,url,blob,file:v.file});renderPhotoOutputs();
-  }
-  $('photoAiNotice').textContent='All 8 catalogue images are ready. Check every image carefully against the original saree before using it. AI may still alter small textile details; do not publish an image if the colour, border or pattern is inaccurate.';
-  toast('All 8 catalogue photos generated. Review them before use.');
- }catch(e){
-  $('photoAiNotice').textContent='Generation stopped: '+(e.message||'Unknown error')+'. '+photoOutputs.length+' image(s) were completed; you can download those and retry the rest.';
-  toast(e.message||'AI image generation failed.',true);
- }finally{
-  photoGenerating=false;if(btn){btn.disabled=false;btn.textContent='Generate 8 AI catalogue photos'}renderPhotoOutputs();
- }
-}
-function loadProductPhoto(){const p=products.find(x=>x.id===$('photoProduct').value);if(!p?.image_url){toast('This product has no saved image URL yet.',true);return}const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{photoImage=img;clearPhotoSources();renderPhotoSources();$('photoStatus').textContent='Loaded product photo: '+p.title;drawPhotoPreview()};img.onerror=()=>toast('Could not load this product image. The image host may block browser access.',true);img.src=p.image_url}
+// Paid AI generation code is intentionally excluded while API spending is disabled.
+ function loadProductPhoto(){const p=products.find(x=>x.id===$('photoProduct').value);if(!p?.image_url){toast('This product has no saved image URL yet.',true);return}const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{photoImage=img;clearPhotoSources();renderPhotoSources();$('photoStatus').textContent='Loaded product photo: '+p.title;drawPhotoPreview()};img.onerror=()=>toast('Could not load this product image. The image host may block browser access.',true);img.src=p.image_url}
 function drawPhoto(size=800){const canvas=$('photoCanvas'),ctx=canvas.getContext('2d');canvas.width=size;canvas.height=size;ctx.fillStyle=$('photoBackground').value;ctx.fillRect(0,0,size,size);if(!photoImage)return;const pad=Number($('photoPadding').value)/100*size,avail=size-2*pad,iw=photoImage.naturalWidth||photoImage.width,ih=photoImage.naturalHeight||photoImage.height,rot=(Number($('photoRotation').value)||0)*Math.PI/180,sw=Math.abs(Math.cos(rot))*iw+Math.abs(Math.sin(rot))*ih,sh=Math.abs(Math.sin(rot))*iw+Math.abs(Math.cos(rot))*ih,scale=$('photoFit').value==='cover'?Math.max(avail/sw,avail/sh):Math.min(avail/sw,avail/sh),w=iw*scale,h=ih*scale;ctx.save();ctx.translate(size/2,size/2);ctx.rotate(rot);ctx.filter='brightness('+Number($('photoBrightness').value)+'%) contrast('+Number($('photoContrast').value)+'%) saturate('+Number($('photoSaturation').value)+'%)';if($('photoShadow').checked){ctx.shadowColor='rgba(20,30,45,.20)';ctx.shadowBlur=size*.025;ctx.shadowOffsetY=size*.012}ctx.drawImage(photoImage,-w/2,-h/2,w,h);ctx.restore()}
 function drawPhotoPreview(){drawPhoto(800)}
 function downloadPhoto(){if(!photoImage){toast('Upload or select a product photo first.',true);return}drawPhoto(2048);$('photoCanvas').toBlob(blob=>{if(!blob){toast('Could not export this image.',true);drawPhotoPreview();return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MK-Trader-Product-Photo-2048.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('2048 × 2048 product photo downloaded.');drawPhotoPreview()},'image/png')}
