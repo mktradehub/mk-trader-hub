@@ -527,7 +527,7 @@ async function requestAiCatalogueGeneration(){
   for(let i=0;i<PHOTO_VIEWS.length;i++){
    const v=PHOTO_VIEWS[i];
    $('photoAiNotice').textContent='Generating '+(i+1)+' of 8: '+v.title+'. Please keep this page open. Each image is generated separately using all your original saree photos.';
-   const result=await db.functions.invoke('saree-catalogue',{body:{view:v.id,images:refs.map(data=>({data}))}});
+   const result=await db.functions.invoke('saree-catalogue',{body:{workspace_id:workspace.id,view:v.id,images:refs.map(data=>({data}))}});
    if(result.error)throw new Error(result.error.message||'Could not contact the secure AI service.');
    if(!result.data?.image)throw new Error(result.data?.error||'AI service returned no image.');
    const blob=base64ToBlob(result.data.image),url=URL.createObjectURL(blob);
