@@ -627,7 +627,7 @@ function applyAppLanguage(){
  const dict=APP_TRANSLATIONS[lang]||{};
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(n=>{if(!appOriginalText.has(n))appOriginalText.set(n,n.nodeValue);const original=appOriginalText.get(n),key=original.trim();if(!key)return;const value=lang==='en'?original:dict[key];if(value!==undefined)n.nodeValue=original.replace(key,value)});
+ nodes.forEach(n=>{if(!appOriginalText.has(n))appOriginalText.set(n,n.nodeValue);const original=appOriginalText.get(n),key=original.trim();if(!key)return;const value=lang==='en'?original:dict[key];if(value!==undefined){const next=original.replace(key,value);if(n.nodeValue!==next)n.nodeValue=next}});
  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>['placeholder','title','aria-label'].forEach(attr=>{const k=el.tagName+':'+attr;if(!appOriginalAttrs.has(el))appOriginalAttrs.set(el,{});const store=appOriginalAttrs.get(el);if(store[attr]===undefined)store[attr]=el.getAttribute(attr);const original=store[attr];if(original)el.setAttribute(attr,lang==='en'?original:(dict[original]||original))}));
 }
 (function(){
