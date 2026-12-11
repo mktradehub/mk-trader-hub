@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101a2d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MK Trader Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="MK Traders AI Studio — products, inventory, orders, accounts and marketplace listing workspace.">
 <title>MK Traders AI Studio | MK Trader Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -564,6 +569,14 @@ async function exportBackup(){if(!workspace){toast('Sign in to a workspace befor
 function exportCatalogue(){const lines=[['SKU','Product','Category','Fabric','Colour','Cost','Base Selling Price','Meesho Price','Amazon Price','Flipkart Price','Own Website Price','Stock'],...products.filter(p=>p.status!=='archived').map(p=>[p.sku,p.title,p.category,p.fabric,p.color,p.cost_price,p.selling_price,p.platform_prices?.meesho,p.platform_prices?.amazon,p.platform_prices?.flipkart,p.platform_prices?.website,p.stock_qty])];const csv=lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadFile(csv,'MK-Trader-Catalogue.csv','text/csv')}
 function localDateInput(date=new Date()){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
 async function init(){if(!window.supabase?.createClient){setAuthMessage('Could not load the secure connection library. Check internet and refresh.',true);return}if($('txDate'))$('txDate').value=localDateInput();db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error}=await db.auth.getSession();if(error){setAuthMessage(error.message,true);return}if(data.session)await startWorkspace(data.session.user);db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user&&!user)setTimeout(()=>startWorkspace(session.user),0);if(event==='SIGNED_OUT'){user=null;workspace=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden')}})}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("PWA service worker registration failed:", error);
+    });
+  });
+}
+
 init();
 </script>
 </body>
