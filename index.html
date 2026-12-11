@@ -242,12 +242,12 @@
      <div class="field"><label>Saved product</label><select id="listingProduct" onchange="loadListingProduct()"></select></div>
      <div class="field"><label>Platform</label><select id="listingPlatform"><option value="meesho">Meesho</option><option value="amazon">Amazon</option><option value="flipkart">Flipkart</option><option value="other">Other</option></select></div>
      <div class="field"><label>Product title</label><input id="listingTitle" placeholder="Elegant designer saree"></div>
-     <div class="field"><label>Fabric / colour / key features</label><textarea id="listingFeatures" rows="3" placeholder="Silk blend, blue, zari border..."></textarea></div>
+     <div class="field"><label>Fabric / colour / design / blouse details</label><textarea id="listingFeatures" rows="3" placeholder="Fabric composition, colour, print or zari work, border, saree length, blouse piece included or not, wash care..."></textarea></div>
      <button class="btn dark" onclick="generateListing()">Generate listing draft</button>
      <div class="field"><label>Generated description</label><textarea id="listingDescription" class="listing-output" rows="9" placeholder="Your platform-ready listing draft will appear here"></textarea></div>
-     <div class="field"><label>Search keywords & hashtags</label><textarea id="listingKeywords" rows="3" placeholder="Keywords will appear here"></textarea></div>
+     <div class="field"><label>Relevant buyer search terms</label><textarea id="listingKeywords" rows="3" placeholder="Keywords will appear here"></textarea></div>
      <div class="toolbar"><button id="listingSaveBtn" class="btn" onclick="saveListing()">Save draft</button><button class="btn soft" onclick="clearListingForm()">New / clear</button><button class="btn soft" onclick="copyListing()">Copy description</button><button class="btn soft" onclick="copyListingTitle()">Copy title</button><button class="btn soft" onclick="copyListingKeywords()">Copy keywords</button><button class="btn soft" onclick="downloadListing()">Download</button></div>
-     <p class="muted">Creates platform-specific drafts from the product facts you enter. This is a smart template tool, not live generative AI; verify every claim, size, material and marketplace rule before publishing. Direct marketplace publishing is not connected.</p>
+     <p class="muted">Creates a draft from your saved product facts. For Meesho, add exact fabric, colour, design, blouse-piece details, length and care instructions where known. Use clear original photos, choose the correct category and attributes, check price and stock, and never add unverified claims. This tool does not publish to Meesho or guarantee orders.</p>
     </div>
     <div class="panel"><div class="panel-head"><h2>Saved listing drafts</h2></div><div id="listingTable"></div></div>
    </div>
@@ -506,20 +506,21 @@ function generateListing(){
  const platformName={meesho:'Meesho',amazon:'Amazon',flipkart:'Flipkart',other:'Own website / other'}[platform];
  const normalizeWords=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const hasPhrase=(source,phrase)=>(' '+normalizeWords(source)+' ').includes(' '+normalizeWords(phrase)+' ');
- const titleParts=[String(rawTitle).replace(/ +/g,' ').trim()];
+ const titleParts=[String(rawTitle).replace(/\\s+/g,' ').trim()];
  for(const phrase of [category,fabric,colour].filter(Boolean)){if(!hasPhrase(titleParts.join(' '),phrase))titleParts.push(phrase)}
  const titleLimit=platform==='amazon'?200:150;
- let optimizedTitle=titleParts.join(' ').replace(/ +/g,' ').trim();
- if(optimizedTitle.length>titleLimit)optimizedTitle=optimizedTitle.slice(0,titleLimit).replace(/ +\S*$/,'').trim();
+ let optimizedTitle=titleParts.join(' ').replace(/\\s+/g,' ').trim();
+ if(optimizedTitle.length>titleLimit)optimizedTitle=optimizedTitle.slice(0,titleLimit).replace(/\\s+\\S*$/,'').trim();
  $('listingTitle').value=optimizedTitle;
- const verified=[category,fabric?'Fabric/material: '+fabric:'',colour?'Colour: '+colour:'',features?'Product details: '+features:''].filter(Boolean);
- const intro=platform==='meesho'?'Explore this '+optimizedTitle+'.':platform==='amazon'?'Product overview: '+optimizedTitle+'.':platform==='flipkart'?'Discover the details of '+optimizedTitle+'.':'Product overview: '+optimizedTitle+'.';
+ const detailLines=[category? 'Category: '+category:'',fabric?'Fabric: '+fabric:'',colour?'Colour: '+colour:'',features?'Design / product details: '+features:''].filter(Boolean);
  const newline=String.fromCharCode(10);
- $('listingDescription').value=[intro,'','PRODUCT DETAILS',verified.length?verified.map(x=>'• '+x).join(newline):'• Add accurate material, colour, size and design details before publishing.','','BEFORE PUBLISHING','Confirm measurements, package contents, care instructions, product images and every specification against the actual item. Remove any detail that is not verified.'].join(newline);
+ const intro=platform==='meesho'?'Give your wardrobe a fresh look with this '+optimizedTitle+'.':platform==='amazon'?'Product overview: '+optimizedTitle+'.':platform==='flipkart'?'Discover '+optimizedTitle+'.':'Product overview: '+optimizedTitle+'.';
+ const checklist=platform==='meesho'?'Before publishing, verify saree length, blouse piece inclusion, fabric composition, colour, pattern, border, wash care, package contents and actual photos. Mention only details confirmed for this item.':'Before publishing, verify measurements, package contents, care instructions, product images and every specification against the actual item.';
+ $('listingDescription').value=[intro,'','PRODUCT DETAILS',detailLines.length?detailLines.map(x=>'• '+x).join(newline):'• Add accurate fabric, colour and design details.','','PLEASE VERIFY BEFORE PUBLISHING',checklist].join(newline);
  const words=[...new Set((optimizedTitle+' '+category+' '+fabric+' '+colour+' '+features).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2))];
- const tags=words.slice(0,18),hashtags=tags.slice(0,8).map(x=>'#'+x.replace(/[^a-z0-9]/g,'')).join(' ');
- $('listingKeywords').value='Search terms: '+tags.join(', ')+newline+'Hashtags: '+hashtags;
- toast(platformName+' draft generated. Review all details and marketplace rules before publishing.');
+ const searchTerms=words.slice(0,18);
+ $('listingKeywords').value='Relevant search terms: '+searchTerms.join(', ')+newline+'Use only terms that accurately describe this exact product. Avoid unrelated trending keywords.';
+ toast(platformName+' listing draft generated. Check every product fact and Meesho category attributes before uploading.');
 }
 function clearListingForm(){editListingId=null;$('listingProduct').value='';$('listingPlatform').value='meesho';$('listingTitle').value='';$('listingFeatures').value='';$('listingDescription').value='';$('listingKeywords').value='';$('listingSaveBtn').textContent='Save draft';toast('Ready for a new listing draft.')}
 function normalizeListingText(value){return String(value||'').replace(/\\r\\n/g,'\n').replace(/\\n/g,'\n')}
