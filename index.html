@@ -270,6 +270,14 @@
     <div class="toolbar"><button class="btn dark" onclick="makeReelShopLink()">Generate Shop Now link</button><button class="btn soft" onclick="copyReelShopLink()">Copy link</button><button class="btn soft" onclick="openReelShopLink()">Preview customer page</button><button class="btn soft" onclick="shareReelShopLink()">Share</button></div>
     <p class="muted">Paste this link into an Instagram ad’s website destination. A normal organic Reel does not make caption text clickable. Paid Instagram ads can use a website destination and Shop Now call-to-action. Ad publishing and budget remain under your control.</p>
    </div>
+   <div class="panel"><div class="panel-head"><h2>Instagram Reel Content Studio</h2><span class="badge gold">Ready-to-copy draft</span></div>
+    <p class="muted">Selected product ke liye Reel hook, short video plan, caption aur hashtags taiyar karein. Yeh content draft hai; Instagram par post aap khud review karke publish karenge.</p>
+    <div class="toolbar"><button class="btn dark" onclick="generateInstagramReelDraft()">Generate Reel content</button><button class="btn soft" onclick="copyInstagramReelCaption()">Copy caption + hashtags</button></div>
+    <div class="field"><label>Reel opening hook</label><input id="igReelHook" readonly placeholder="Generate Reel content first"></div>
+    <div class="field"><label>15-second video plan</label><textarea id="igReelPlan" rows="5" readonly placeholder="Your shot-by-shot plan will appear here"></textarea></div>
+    <div class="field"><label>Instagram caption + hashtags</label><textarea id="igReelCaption" rows="6" readonly placeholder="Your caption and hashtags will appear here"></textarea></div>
+    <p class="muted">Tip: real product photos/video use karein, price aur fabric details post karne se pehle verify karein. Organic Reel ke caption mein Shop Now URL clickable nahi hota—link bio/Story mein share karein ya paid ad destination mein use karein.</p>
+   </div>
    <div class="panel"><div class="panel-head"><h2>Product link setup</h2></div><p class="muted">Add the exact Meesho product URL in Products → Edit product. The MK Trader Hub product page is used as the second choice. If either destination is missing, that option will not be shown to customers.</p><button class="btn soft" onclick="showPage('products')">Manage product links</button></div>
   </section>
   <section id="photoStudio" class="page">
@@ -453,6 +461,23 @@ function makeReelShopLink(){const p=products.find(x=>x.id===$('reelProduct').val
 async function copyReelShopLink(){const v=$('reelShopUrl').value;if(!v){toast('Generate a Shop Now link first.',true);return}try{await navigator.clipboard.writeText(v);toast('Shop Now link copied.')}catch{$('reelShopUrl').select();document.execCommand('copy');toast('Shop Now link copied.')}}
 function openReelShopLink(){const v=$('reelShopUrl').value;if(!v){toast('Generate a Shop Now link first.',true);return}window.open(v,'_blank','noopener')}
 async function shareReelShopLink(){const v=$('reelShopUrl').value;if(!v){toast('Generate a Shop Now link first.',true);return}try{if(navigator.share)await navigator.share({title:'Shop at MK Trader Hub',url:v});else await copyReelShopLink()}catch(e){if(e.name!=='AbortError')toast('Could not open sharing. Copy the link instead.',true)}}
+function generateInstagramReelDraft(){
+ const p=products.find(x=>x.id===$('reelProduct')?.value);
+ if(!p){toast('Select a product first.',true);return}
+ const title=String(p.title||'our saree').trim(),fabric=String(p.fabric||'').trim(),color=String(p.color||'').trim(),category=String(p.category||'saree').trim();
+ const details=[fabric,color,category].filter(Boolean).join(' · ');
+ const hook='Aapke look ko de elegant touch ✨';
+ const plan=['0–3 sec: Saree ka full front view dikhayein. On-screen text: '+title+'.','3–6 sec: Pallu, border aur design ka close-up dikhayein.','6–10 sec: Saree ko drape karke natural movement/video dikhayein.','10–13 sec: Fabric aur colour ka clear close-up. '+(details?'Text: '+details+'.':''),'13–15 sec: MK Trader Hub logo + “Shop Now” + “Link in bio”.'].join('\n');
+ const caption='✨ '+title+'\n'+(details?details+'\n':'')+'\nApne style mein laayein traditional elegance.\n🛍️ Shop Now — link in bio\n\n#MKTraderHub #SareeLove #SareeCollection #EthnicWear #IndianFashion #SareeStyle';
+ $('igReelHook').value=hook;$('igReelPlan').value=plan;$('igReelCaption').value=caption;
+ toast('Instagram Reel draft ready. Review product details before posting.');
+}
+async function copyInstagramReelCaption(){
+ const v=$('igReelCaption')?.value||'';
+ if(!v){toast('Generate Reel content first.',true);return}
+ try{await navigator.clipboard.writeText(v);toast('Caption and hashtags copied.')}
+ catch{$('igReelCaption').select();document.execCommand('copy');toast('Caption and hashtags copied.')}
+}
 function updateOrderPrice(){const p=products.find(x=>x.id===$('orderProduct').value);if(p){const platform=$('orderPlatform').value;const platformPrice=Number(p.platform_prices?.[platform==='other'?'website':platform]||0);$('orderPrice').value=platformPrice>0?platformPrice:Number(p.selling_price||0)}}
 async function adjustStock(){const p=products.find(x=>x.id===$('stockProduct').value),qty=Number($('stockQty').value),direction=Number($('stockDirection').value);if(!p||!Number.isInteger(qty)||qty<1){toast('Select a product and valid quantity.',true);return}const delta=qty*direction,next=Number(p.stock_qty||0)+delta;if(next<0){toast('Stock cannot go below zero.',true);return}const up=await db.from('products').update({stock_qty:next}).eq('id',p.id).eq('workspace_id',workspace.id).eq('stock_qty',Number(p.stock_qty||0)).select('id').maybeSingle();if(up.error||!up.data){toast(up.error?'Stock update failed: '+up.error.message:'Stock changed in another session. Refresh and try again.',true);await loadAll();return}const mv=await db.from('inventory_movements').insert({workspace_id:workspace.id,product_id:p.id,quantity_change:delta,reason:$('stockReason').value});if(mv.error){toast('Stock updated, but movement log failed: '+mv.error.message,true);await loadAll();return}await loadAll();toast('Stock movement saved')}
 function renderInventory(){$('inventoryValue').textContent=money(products.reduce((s,p)=>s+Number(p.cost_price||0)*Number(p.stock_qty||0),0));$('inventoryAlerts').innerHTML=products.filter(p=>Number(p.stock_qty||0)<=5).map(p=>'<div class="split" style="padding:8px 0;border-bottom:1px solid #f0f2f6"><span style="font-size:12px">'+clean(p.title)+'</span><span class="badge gold">'+Number(p.stock_qty||0)+' units</span></div>').join('')||'<div class="empty">Stock levels look healthy.</div>';$('movementTable').innerHTML=movements.length?'<div class="table-wrap"><table><thead><tr><th>Product</th><th>Change</th><th>Reason</th><th>Date</th></tr></thead><tbody>'+movements.map(m=>{const p=products.find(x=>x.id===m.product_id);return '<tr><td>'+clean(p?.title||'Product')+'</td><td class="'+(m.quantity_change>0?'money-positive':'money-negative')+'">'+(m.quantity_change>0?'+':'')+m.quantity_change+'</td><td>'+clean(m.reason||'—')+'</td><td>'+dateText(m.created_at)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No stock movements recorded.</div>'}
