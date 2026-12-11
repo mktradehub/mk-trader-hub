@@ -9,7 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MK Trader Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="MK Traders AI Studio — products, inventory, orders, accounts and marketplace listing workspace.">
+<meta name="description" content="Shop premium sarees at MK Trader Hub. Explore traditional sarees and order directly through WhatsApp.">
+<meta property="og:site_name" content="MK Trader Hub"><meta property="og:type" content="website"><meta property="og:title" content="MK Trader Hub | Premium Sarees"><meta property="og:description" content="Explore premium sarees at MK Trader Hub."><meta property="og:url" content="https://mktradehub.github.io/mk-trader-hub/?store=mk-trader-hub">
+<link rel="canonical" href="https://mktradehub.github.io/mk-trader-hub/?store=mk-trader-hub">
 <title>MK Traders AI Studio | MK Trader Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +30,12 @@
 .catalogue-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.catalogue-tools .search{flex:1;min-width:180px;max-width:360px}
 @media print{body{background:#fff!important;color:#111!important}.topbar,.welcome,.nav,.footer,.no-print,#authView,#toast{display:none!important}.app,.shell{display:block!important;max-width:none!important;padding:0!important;margin:0!important}.page{display:none!important}#catalogue.page{display:block!important}.panel{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}.catalogue-tools{display:none!important}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}.product-card{break-inside:avoid;border:1px solid #ddd!important}.product-card img{height:150px!important;object-fit:contain!important}.product-info{color:#111!important}.product-info p{color:#555!important}.badge{border:1px solid #ddd!important;background:#fff!important;color:#111!important}}
 
+.storefront{min-height:100vh;background:#fbfaf7;color:#1c2638;font-family:"DM Sans",Arial,sans-serif}
+.store-top{background:#101a2d;color:white;padding:18px max(18px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.store-brand{display:flex;align-items:center;gap:12px}.store-logo{width:42px;height:42px;border-radius:13px;background:#243653;color:#e4c27c;display:grid;place-items:center;font-weight:900}.store-brand strong{display:block;font:800 16px Manrope}.store-brand small{color:#c5cede;font-size:10px;letter-spacing:1.2px}
+.store-shell{max-width:1160px;margin:auto;padding:28px 18px 54px}.store-hero{padding:28px 24px;border-radius:22px;background:linear-gradient(125deg,#182943,#354b6d);color:white;margin-bottom:22px}.store-hero .eyebrow{color:#e4c27c}.store-hero h1{font:800 clamp(26px,5vw,42px) Manrope;margin:8px 0}.store-hero p{color:#d9e1ed;line-height:1.6;max-width:650px;margin:0}.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.store-card{background:white;border:1px solid #ece8df;border-radius:16px;overflow:hidden;box-shadow:0 6px 22px #1d2d4808}.store-card img{width:100%;height:270px;object-fit:cover;background:#f2f0eb}.store-card-info{padding:15px}.store-card h2{font:800 16px Manrope;margin:0 0 7px}.store-price{font-weight:800;color:#7e612b;font-size:18px}.store-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:25px;background:white;border:1px solid #ece8df;border-radius:18px;padding:20px}.store-detail img{width:100%;max-height:560px;object-fit:contain;background:#f5f3ee;border-radius:12px}.store-detail h1{font:800 clamp(23px,4vw,34px) Manrope;margin:8px 0}.store-order{display:inline-flex;align-items:center;justify-content:center;background:#176b4b;color:white;text-decoration:none;padding:13px 18px;border-radius:11px;font-weight:800;margin-top:15px}.store-muted{color:#7d8798;font-size:13px;line-height:1.65}.store-empty{padding:35px 15px;text-align:center;background:white;border:1px dashed #ded8cc;border-radius:14px;color:#7d8798}.store-footer{text-align:center;padding:24px;color:#8a918e;font-size:11px}.store-back{display:inline-block;margin:0 0 16px;color:#526078;text-decoration:none;font-weight:700;font-size:13px}
+@media(max-width:760px){.store-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.store-card img{height:185px}.store-card-info{padding:11px}.store-card h2{font-size:13px}.store-detail{grid-template-columns:1fr;padding:13px}.store-detail img{max-height:400px}.store-hero{padding:22px 18px}.store-shell{padding:18px 12px 38px}}
+@media(max-width:430px){.store-grid{grid-template-columns:1fr 1fr}.store-card img{height:145px}.store-top{padding:13px 12px}.store-brand strong{font-size:14px}}
 .toast{position:fixed;right:18px;bottom:18px;background:#14233c;color:white;padding:13px 17px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;z-index:50;max-width:min(90vw,380px)}.toast.error{background:#a83340}
 @media(max-width:850px){.four-col{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.topbar{height:62px;padding:0 14px}.brand-name{font-size:13px}.user-chip{display:none}.shell{padding:17px 12px 35px}.welcome{align-items:flex-start;flex-direction:column}.date-label{display:none}.nav{margin-left:-2px;margin-right:-2px}.nav button{padding:10px;font-size:11px}.stats{gap:9px}.stat-card{padding:13px}.stat-value{font-size:22px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.product-grid{grid-template-columns:1fr 1fr}.product-card img{height:115px}}
@@ -50,6 +58,14 @@
 </style>
 </head>
 <body>
+<div id="publicStoreView" class="storefront hidden">
+ <header class="store-top"><div class="store-brand"><div class="store-logo">MK</div><div><strong>MK TRADER HUB</strong><small>PREMIUM SAREE COLLECTION</small></div></div><a class="btn soft mini" href="./">Business Login</a></header>
+ <main class="store-shell">
+  <section class="store-hero"><div class="eyebrow">MK TRADER HUB COLLECTION</div><h1 id="storeHeading">Discover your perfect saree</h1><p id="storeTagline">Traditional elegance, curated for every occasion.</p></section>
+  <a id="storeBackLink" class="store-back" href="?store=mk-trader-hub" hidden>← All sarees</a>
+  <div id="storeGrid" class="store-grid"></div><div id="storeEmpty" class="store-empty" hidden>Our saree collection is being prepared. Please check back soon.</div>
+ </main><footer class="store-footer">MK TRADER HUB © 2026 · Premium sarees</footer>
+</div>
 <div id="authView" class="auth-wrap">
  <div class="auth-card">
   <div class="brand-mark">MK</div>
