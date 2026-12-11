@@ -473,19 +473,21 @@ function generateListing(){
  if(!['meesho','amazon','flipkart','other'].includes(platform)){toast('Select a valid marketplace first.',true);return}
  const category=product?.category||'Product',fabric=product?.fabric||'',colour=product?.color||'';
  const platformName={meesho:'Meesho',amazon:'Amazon',flipkart:'Flipkart',other:'Own website / other'}[platform];
- const titleParts=[String(rawTitle).replace(/\\s+/g,' ').trim()];
- const hasPhrase=(source,phrase)=>{const escaped=String(phrase).replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&');return new RegExp('(^|[^a-z0-9])'+escaped+'($|[^a-z0-9])','i').test(source)};
+ const normalizeWords=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const hasPhrase=(source,phrase)=>(' '+normalizeWords(source)+' ').includes(' '+normalizeWords(phrase)+' ');
+ const titleParts=[String(rawTitle).replace(/ +/g,' ').trim()];
  for(const phrase of [category,fabric,colour].filter(Boolean)){if(!hasPhrase(titleParts.join(' '),phrase))titleParts.push(phrase)}
  const titleLimit=platform==='amazon'?200:150;
- let optimizedTitle=titleParts.join(' ').replace(/\\s+/g,' ').trim();
- if(optimizedTitle.length>titleLimit)optimizedTitle=optimizedTitle.slice(0,titleLimit).replace(/\\s+\\S*$/,'').trim();
+ let optimizedTitle=titleParts.join(' ').replace(/ +/g,' ').trim();
+ if(optimizedTitle.length>titleLimit)optimizedTitle=optimizedTitle.slice(0,titleLimit).replace(/ +\S*$/,'').trim();
  $('listingTitle').value=optimizedTitle;
  const verified=[category,fabric?'Fabric/material: '+fabric:'',colour?'Colour: '+colour:'',features?'Product details: '+features:''].filter(Boolean);
  const intro=platform==='meesho'?'Explore this '+optimizedTitle+'.':platform==='amazon'?'Product overview: '+optimizedTitle+'.':platform==='flipkart'?'Discover the details of '+optimizedTitle+'.':'Product overview: '+optimizedTitle+'.';
- $('listingDescription').value=[intro,'','PRODUCT DETAILS',verified.length?verified.map(x=>'• '+x).join('\\n'):'• Add accurate material, colour, size and design details before publishing.','','BEFORE PUBLISHING','Confirm measurements, package contents, care instructions, product images and every specification against the actual item. Remove any detail that is not verified.'].join('\\n');
+ const newline=String.fromCharCode(10);
+ $('listingDescription').value=[intro,'','PRODUCT DETAILS',verified.length?verified.map(x=>'• '+x).join(newline):'• Add accurate material, colour, size and design details before publishing.','','BEFORE PUBLISHING','Confirm measurements, package contents, care instructions, product images and every specification against the actual item. Remove any detail that is not verified.'].join(newline);
  const words=[...new Set((optimizedTitle+' '+category+' '+fabric+' '+colour+' '+features).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2))];
  const tags=words.slice(0,18),hashtags=tags.slice(0,8).map(x=>'#'+x.replace(/[^a-z0-9]/g,'')).join(' ');
- $('listingKeywords').value='Search terms: '+tags.join(', ')+'\\nHashtags: '+hashtags;
+ $('listingKeywords').value='Search terms: '+tags.join(', ')+newline+'Hashtags: '+hashtags;
  toast(platformName+' draft generated. Review all details and marketplace rules before publishing.');
 }
 function clearListingForm(){editListingId=null;$('listingProduct').value='';$('listingPlatform').value='meesho';$('listingTitle').value='';$('listingFeatures').value='';$('listingDescription').value='';$('listingKeywords').value='';$('listingSaveBtn').textContent='Save draft';toast('Ready for a new listing draft.')}
