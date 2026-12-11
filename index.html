@@ -53,6 +53,7 @@
 <div id="authView" class="auth-wrap">
  <div class="auth-card">
   <div class="brand-mark">MK</div>
+  <div class="field" style="margin-top:16px"><label for="authLanguage">Language / भाषा / زبان</label><select id="authLanguage" onchange="setAppLanguage(this.value)"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select></div>
   <h1>MK Traders AI Studio</h1>
   <p>Secure business workspace for products, stock, orders, listings and accounts.</p>
   <div class="field"><label>Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
@@ -68,7 +69,7 @@
 <div id="appView" class="app hidden">
  <header class="topbar">
   <div class="brand"><div class="brand-mark">MK</div><div><div class="brand-name">MK TRADER HUB</div><div class="brand-sub">AI BUSINESS STUDIO</div></div></div>
-  <div class="top-actions"><span id="userEmail" class="user-chip"></span><button class="btn soft mini" type="button" onclick="shareApp()">↗ Share App</button><button class="btn soft mini" type="button" onclick="signOut()">Sign out</button></div>
+  <div class="top-actions"><select id="appLanguage" aria-label="App language" onchange="setAppLanguage(this.value)" style="max-width:118px;border:1px solid #52617a;border-radius:9px;padding:8px;background:#243653;color:white"><option value="en">English</option><option value="hi">हिंदी</option><option value="ur">اردو</option></select><span id="userEmail" class="user-chip"></span><button class="btn soft mini" type="button" onclick="shareApp()">↗ Share App</button><button class="btn soft mini" type="button" onclick="signOut()">Sign out</button></div>
  </header>
  <main class="shell">
   <div class="welcome"><div><div class="eyebrow">YOUR BUSINESS CONTROL CENTRE</div><h1>Good business starts with clarity.</h1><p>Manage your products, inventory, orders and money in one place.</p></div><div id="todayLabel" class="date-label"></div></div>
@@ -606,6 +607,37 @@ async function shareApp(){
     if(error?.name!=="AbortError")toast("Could not open sharing. Copy the app link manually: "+url,true);
   }
 }
+
+const APP_TRANSLATIONS={
+hi:{"Email address":"ईमेल पता","Password":"पासवर्ड","Sign in":"लॉग इन करें","Create a new account":"नया खाता बनाएँ","Install MK Trader Hub":"MK Trader Hub इंस्टॉल करें","Share App Link":"ऐप लिंक शेयर करें","Share App":"ऐप शेयर करें","Sign out":"लॉग आउट","YOUR BUSINESS CONTROL CENTRE":"आपका बिज़नेस कंट्रोल सेंटर","Good business starts with clarity.":"अच्छे बिज़नेस की शुरुआत स्पष्टता से होती है।","Manage your products, inventory, orders and money in one place.":"अपने उत्पाद, इन्वेंटरी, ऑर्डर और पैसे एक जगह मैनेज करें।","Overview":"अवलोकन","Products":"उत्पाद","Inventory":"इन्वेंटरी","Orders & Sales":"ऑर्डर और बिक्री","Accounts":"हिसाब-किताब","Family Workspace":"फैमिली वर्कस्पेस","Listing Studio":"लिस्टिंग स्टूडियो","Catalogue":"कैटलॉग","Photo Studio":"फोटो स्टूडियो","Recent orders":"हाल के ऑर्डर","View all":"सभी देखें","Stock alerts":"स्टॉक अलर्ट","Quick actions":"त्वरित काम","Keep daily work moving":"रोज़ के काम को आसान रखें","Export backup":"बैकअप एक्सपोर्ट करें","Units in stock":"स्टॉक में यूनिट","Sales recorded":"दर्ज बिक्री","Orders":"ऑर्डर","Add a master product":"मुख्य उत्पाद जोड़ें","Product master":"प्रोडक्ट मास्टर","Product name *":"उत्पाद का नाम *","SKU / product code":"SKU / उत्पाद कोड","Category":"श्रेणी","Fabric / material":"कपड़ा / सामग्री","Cost price (₹)":"लागत मूल्य (₹)","Selling price (₹)":"बिक्री मूल्य (₹)","Opening stock":"शुरुआती स्टॉक","Colour":"रंग","Meesho price (₹)":"Meesho कीमत (₹)","Amazon price (₹)":"Amazon कीमत (₹)","Flipkart price (₹)":"Flipkart कीमत (₹)","Own website price (₹)":"अपनी वेबसाइट की कीमत (₹)","Image URL (optional)":"इमेज URL (वैकल्पिक)","Description / features":"विवरण / विशेषताएँ","Save product":"उत्पाद सेव करें","Search products":"उत्पाद खोजें","No saved listing drafts yet.":"अभी कोई सेव की हुई लिस्टिंग ड्राफ्ट नहीं है।","＋ Add product":"＋ उत्पाद जोड़ें","＋ Record order":"＋ ऑर्डर दर्ज करें","＋ Add transaction":"＋ लेन-देन जोड़ें"},
+ur:{"Email address":"ای میل ایڈریس","Password":"پاس ورڈ","Sign in":"سائن اِن","Create a new account":"نیا اکاؤنٹ بنائیں","Install MK Trader Hub":"MK Trader Hub انسٹال کریں","Share App Link":"ایپ لنک شیئر کریں","Share App":"ایپ شیئر کریں","Sign out":"سائن آؤٹ","YOUR BUSINESS CONTROL CENTRE":"آپ کا کاروباری مرکز","Good business starts with clarity.":"اچھے کاروبار کی شروعات واضح منصوبہ بندی سے ہوتی ہے۔","Manage your products, inventory, orders and money in one place.":"اپنی مصنوعات، اسٹاک، آرڈرز اور رقم ایک جگہ منظم کریں۔","Overview":"جائزہ","Products":"مصنوعات","Inventory":"اسٹاک","Orders & Sales":"آرڈرز اور فروخت","Accounts":"حساب کتاب","Family Workspace":"خاندانی ورک اسپیس","Listing Studio":"لسٹنگ اسٹوڈیو","Catalogue":"کیٹلاگ","Photo Studio":"فوٹو اسٹوڈیو","Recent orders":"حالیہ آرڈرز","View all":"سب دیکھیں","Stock alerts":"اسٹاک الرٹس","Quick actions":"فوری کام","Keep daily work moving":"روزمرہ کام جاری رکھیں","Export backup":"بیک اپ ایکسپورٹ کریں","Units in stock":"اسٹاک میں یونٹس","Sales recorded":"درج شدہ فروخت","Orders":"آرڈرز","Add a master product":"بنیادی پروڈکٹ شامل کریں","Product master":"پروڈکٹ ماسٹر","Product name *":"پروڈکٹ کا نام *","SKU / product code":"SKU / پروڈکٹ کوڈ","Category":"زمرہ","Fabric / material":"کپڑا / مواد","Cost price (₹)":"لاگت (₹)","Selling price (₹)":"فروخت کی قیمت (₹)","Opening stock":"ابتدائی اسٹاک","Colour":"رنگ","Meesho price (₹)":"Meesho قیمت (₹)","Amazon price (₹)":"Amazon قیمت (₹)","Flipkart price (₹)":"Flipkart قیمت (₹)","Own website price (₹)":"اپنی ویب سائٹ کی قیمت (₹)","Image URL (optional)":"تصویر کا URL (اختیاری)","Description / features":"تفصیل / خصوصیات","Save product":"پروڈکٹ محفوظ کریں","Search products":"مصنوعات تلاش کریں","No saved listing drafts yet.":"ابھی کوئی محفوظ شدہ لسٹنگ ڈرافٹ نہیں ہے۔","＋ Add product":"＋ مصنوعات شامل کریں","＋ Record order":"＋ آرڈر درج کریں","＋ Add transaction":"＋ لین دین شامل کریں"}
+};
+const appOriginalText=new WeakMap(),appOriginalAttrs=new WeakMap();
+function setAppLanguage(lang){
+ if(!['en','hi','ur'].includes(lang))lang='en';
+ try{localStorage.setItem('mkth-language',lang)}catch(e){}
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==='ur'?'rtl':'ltr';
+ const a=document.getElementById('authLanguage'),b=document.getElementById('appLanguage');
+ if(a)a.value=lang;if(b)b.value=lang;
+ applyAppLanguage();
+}
+function applyAppLanguage(){
+ const lang=(()=>{try{return localStorage.getItem('mkth-language')||'en'}catch(e){return'en'}})();
+ const dict=APP_TRANSLATIONS[lang]||{};
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{if(!appOriginalText.has(n))appOriginalText.set(n,n.nodeValue);const original=appOriginalText.get(n),key=original.trim();if(!key)return;const value=lang==='en'?original:dict[key];if(value!==undefined)n.nodeValue=original.replace(key,value)});
+ document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el=>['placeholder','title','aria-label'].forEach(attr=>{const k=el.tagName+':'+attr;if(!appOriginalAttrs.has(el))appOriginalAttrs.set(el,{});const store=appOriginalAttrs.get(el);if(store[attr]===undefined)store[attr]=el.getAttribute(attr);const original=store[attr];if(original)el.setAttribute(attr,lang==='en'?original:(dict[original]||original))}));
+}
+(function(){
+ let lang='en';try{lang=localStorage.getItem('mkth-language')||'en'}catch(e){}
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ur'?'rtl':'ltr';
+ const start=()=>{const a=document.getElementById('authLanguage'),b=document.getElementById('appLanguage');if(a)a.value=lang;if(b)b.value=lang;applyAppLanguage()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+ new MutationObserver(()=>applyAppLanguage()).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+
 async function init(){if(!window.supabase?.createClient){setAuthMessage('Could not load the secure connection library. Check internet and refresh.',true);return}if($('txDate'))$('txDate').value=localDateInput();db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error}=await db.auth.getSession();if(error){setAuthMessage(error.message,true);return}if(data.session)await startWorkspace(data.session.user);db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user&&!user)setTimeout(()=>startWorkspace(session.user),0);if(event==='SIGNED_OUT'){user=null;workspace=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden')}})}
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
