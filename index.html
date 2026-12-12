@@ -35,7 +35,51 @@
 .storefront{min-height:100vh;background:#fbfaf7;color:#1c2638;font-family:"DM Sans",Arial,sans-serif}
 .store-top{background:#101a2d;color:white;padding:18px max(18px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
 .store-brand{display:flex;align-items:center;gap:12px}.store-logo{width:42px;height:42px;border-radius:13px;background:#243653;color:#e4c27c;display:grid;place-items:center;font-weight:900}.store-brand strong{display:block;font:800 16px Manrope}.store-brand small{color:#c5cede;font-size:10px;letter-spacing:1.2px}
-.store-shell{max-width:1160px;margin:auto;padding:28px 18px 54px}.store-hero{padding:28px 24px;border-radius:22px;background:linear-gradient(125deg,#182943,#354b6d);color:white;margin-bottom:22px}.store-hero .eyebrow{color:#e4c27c}.store-hero h1{font:800 clamp(26px,5vw,42px) Manrope;margin:8px 0}.store-hero p{color:#d9e1ed;line-height:1.6;max-width:650px;margin:0}.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.store-card{background:white;border:1px solid #ece8df;border-radius:16px;overflow:hidden;box-shadow:0 6px 22px #1d2d4808}.store-card img{width:100%;height:270px;object-fit:cover;background:#f2f0eb}.store-card-info{padding:15px}.store-card h2{font:800 16px Manrope;margin:0 0 7px}.store-price{font-weight:800;color:#7e612b;font-size:18px}.store-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:25px;background:white;border:1px solid #ece8df;border-radius:18px;padding:20px}.store-detail img{width:100%;max-height:560px;object-fit:contain;background:#f5f3ee;border-radius:12px}.store-detail h1{font:800 clamp(23px,4vw,34px) Manrope;margin:8px 0}.store-order{display:inline-flex;align-items:center;justify-content:center;background:#176b4b;color:white;text-decoration:none;padding:13px 18px;border-radius:11px;font-weight:800;margin-top:15px}.store-muted{color:#7d8798;font-size:13px;line-height:1.65}.store-empty{padding:35px 15px;text-align:center;background:white;border:1px dashed #ded8cc;border-radius:14px;color:#7d8798}.store-footer{text-align:center;padding:24px;color:#8a918e;font-size:11px}.store-back{display:inline-block;margin:0 0 16px;color:#526078;text-decoration:none;font-weight:700;font-size:13px}
+.store-shell{max-width:1160px;margin:auto;padding:28px 18px 54px}.store-hero{padding:28px 24px;border-radius:22px;background:linear-gradient(125deg,#182943,#354b6d);color:white;margin-bottom:22px}.store-hero .eyebrow{color:#e4c27c}.store-hero h1{font:800 clamp(26px,5vw,42px) Manrope;margin:8px 0}.store-hero p{color:#d9e1ed;line-height:1.6;max-width:650px;margin:0}.store-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.store-card{background:white;border:1px solid #ece8df;border-radius:16px;overflow:hidden;box-shadow:0 6px 22px #1d2d4808}.store-card img{width:100%;height:270px;object-fit:cover;background:#f2f0eb}.store-card-info{padding:15px}.store-card h2{font:800 16px Manrope;margin:0 0 7px}.store-price{font-weight:800;color:#7e612b;font-size:18px}.store-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:25px;background:white;border:1px solid #ece8df;border-radius:18px;padding:20px}.store-detail img{width:100%;max-height:560px;object-fit:contain;background:#f5f3ee;border-radius:12px}.store-detail h1{font:800 clamp(23px,4vw,34px) Manrope;margin:8px 0}.store-order{display:inline-flex;align-items:center;justify-content:center;background:#176b4b;color:white;text-decoration:none;padding:13px 18px;border-radius:11px;font-weight:800;margin-top:15px}.store-muted{color:#7d8798;font-size:13px;line-height:1.65}.store-empty{padding:35px 15px;text-align:center;background:white;border:1px dashed #ded8cc;border-radius:14px;color:#7d8798}.store-footer{text-align:center;padding:24px;color:#8a918e;font-size:11px}
+.store-announcement{background:#e9d9b8;color:#4b3820;text-align:center;padding:8px 12px;font-size:11px;font-weight:800;letter-spacing:.7px}
+.store-top{position:sticky;top:0;z-index:20;box-shadow:0 4px 20px #08132622}
+.store-head-actions{display:flex;align-items:center;gap:8px}
+.store-icon-btn{background:#243653;color:#fff;border:1px solid #52617a;border-radius:11px;padding:10px 12px;font-weight:800;font-size:12px}
+.store-nav{display:flex;gap:9px;align-items:center;overflow:auto;padding:13px 18px;background:#fff;border-bottom:1px solid #eee8dc;scrollbar-width:none}
+.store-nav a{white-space:nowrap;text-decoration:none;color:#34425a;font-size:12px;font-weight:800;padding:7px 11px;border-radius:30px;background:#f6f3ed}
+.store-shell{padding-top:20px}
+.store-hero{position:relative;overflow:hidden;min-height:235px;display:flex;align-items:center;background:linear-gradient(105deg,#182943f5,#354b6de8),radial-gradient(circle at 80% 25%,#d9b66e88,transparent 35%);padding:36px}
+.store-hero:after{content:"MK";position:absolute;right:5%;top:50%;transform:translateY(-50%);font:900 clamp(100px,22vw,220px) Manrope;color:#ffffff0c;pointer-events:none}
+.store-hero-content{position:relative;z-index:1;max-width:680px}
+.store-hero .eyebrow{font-size:11px;letter-spacing:2px;font-weight:900}
+.store-hero h1{max-width:620px;line-height:1.12}
+.store-hero-cta{display:inline-flex;margin-top:18px;background:#e4c27c;color:#17243a;text-decoration:none;border-radius:10px;padding:12px 17px;font-size:12px;font-weight:900}
+.store-section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 13px}
+.store-section-head h2{font:800 21px Manrope;margin:0;color:#1b2940}
+.store-section-head p{font-size:11px;color:#8a8f98;margin:5px 0 0}
+.store-search-row{display:flex;gap:9px;margin:18px 0 14px}
+.store-search{flex:1;min-width:0;border:1px solid #e8e2d8;background:white;border-radius:12px;padding:13px 14px;color:#26354d;outline:none}
+.store-search:focus{border-color:#b38d4d;box-shadow:0 0 0 3px #d9b66e22}
+.store-categories{display:flex;gap:9px;overflow:auto;padding:2px 0 8px;scrollbar-width:none}
+.store-category{white-space:nowrap;border:1px solid #e8e2d8;background:white;color:#47546a;border-radius:30px;padding:9px 14px;font-size:11px;font-weight:800}
+.store-category.active{background:#182943;color:#fff;border-color:#182943}
+.store-card{position:relative;transition:transform .18s,box-shadow .18s}
+.store-card:active{transform:scale(.985)}
+.store-card img{object-fit:cover}
+.store-card-info{position:relative}
+.store-card h2{min-height:38px}
+.store-card-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.store-tag{font-size:9px;letter-spacing:.7px;font-weight:900;color:#8b6a35;text-transform:uppercase}
+.store-heart{width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid #eee5d7;color:#7b5360;font-size:17px;display:grid;place-items:center}
+.store-card-actions{display:flex;gap:7px;margin-top:11px}
+.store-card-actions a{flex:1;text-align:center;text-decoration:none;background:#182943;color:white;padding:10px 7px;border-radius:9px;font-size:10px;font-weight:900}
+.store-card-actions button{background:#f1e7d4;color:#4b3820;border-radius:9px;padding:9px;font-size:10px;font-weight:900}
+.store-stock{font-size:10px;color:#16845a;margin:7px 0 0}
+.store-detail-copy{padding:8px 3px}
+.store-detail-copy .store-order{display:flex;width:100%;text-align:center}
+.store-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
+.store-trust div{background:#fff;border:1px solid #eee8dc;border-radius:13px;padding:14px;text-align:center;font-size:10px;font-weight:800;color:#596579}
+.store-footer{background:#101a2d;color:#c5cede;margin-top:28px;padding:30px 18px}
+.store-footer strong{display:block;color:#e4c27c;font:800 15px Manrope;margin-bottom:7px}
+.store-footer a{color:#e4c27c;text-decoration:none}
+@media(max-width:760px){.store-hero{min-height:205px;padding:25px 20px}.store-hero h1{font-size:28px}.store-trust{gap:7px}.store-trust div{padding:11px 5px;font-size:9px}}
+@media(max-width:430px){.store-top{gap:8px}.store-logo{width:36px;height:36px}.store-brand{gap:8px}.store-head-actions{gap:5px}.store-icon-btn{padding:9px 8px;font-size:10px}.store-grid{gap:9px}.store-card img{height:155px}.store-card-actions{gap:5px}.store-card-actions a{font-size:9px}.store-card-actions button{font-size:9px;padding:8px 5px}}
+.store-back{display:inline-block;margin:0 0 16px;color:#526078;text-decoration:none;font-weight:700;font-size:13px}
 @media(max-width:760px){.store-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.store-card img{height:185px}.store-card-info{padding:11px}.store-card h2{font-size:13px}.store-detail{grid-template-columns:1fr;padding:13px}.store-detail img{max-height:400px}.store-hero{padding:22px 18px}.store-shell{padding:18px 12px 38px}}
 @media(max-width:430px){.store-grid{grid-template-columns:1fr 1fr}.store-card img{height:145px}.store-top{padding:13px 12px}.store-brand strong{font-size:14px}}
 .toast{position:fixed;right:18px;bottom:18px;background:#14233c;color:white;padding:13px 17px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;z-index:50;max-width:min(90vw,380px)}.toast.error{background:#a83340}
@@ -61,12 +105,24 @@
 </head>
 <body>
 <div id="publicStoreView" class="storefront hidden">
- <header class="store-top"><div class="store-brand"><div class="store-logo">MK</div><div><strong>MK TRADER HUB</strong><small>PREMIUM SAREE COLLECTION</small></div></div><a class="btn soft mini" href="./">Business Login</a></header>
+ <div class="store-announcement">✨ PREMIUM SAREES · ELEGANCE FOR EVERY OCCASION ✨</div>
+ <header class="store-top">
+  <div class="store-brand"><div class="store-logo">MK</div><div><strong>MK TRADER HUB</strong><small>PREMIUM SAREE COLLECTION</small></div></div>
+  <div class="store-head-actions"><button class="store-icon-btn" type="button" onclick="showStoreWishlist()">♡ Wishlist <span id="storeWishCount">0</span></button><a class="store-icon-btn" href="./">Business Login</a></div>
+ </header>
+ <nav class="store-nav"><a href="?store=mk-trader-hub">Home</a><a href="#storeCollection">Shop Sarees</a><a href="#storeWhyUs">Why MK</a><a href="#storeContact">Contact</a></nav>
  <main class="store-shell">
-  <section class="store-hero"><div class="eyebrow">MK TRADER HUB COLLECTION</div><h1 id="storeHeading">Discover your perfect saree</h1><p id="storeTagline">Traditional elegance, curated for every occasion.</p></section>
+  <section class="store-hero"><div class="store-hero-content"><div class="eyebrow">THE MK TRADER HUB EDIT</div><h1 id="storeHeading">Discover your perfect saree</h1><p id="storeTagline">Traditional elegance, curated for every occasion.</p><a class="store-hero-cta" href="#storeCollection">EXPLORE COLLECTION →</a></div></section>
   <a id="storeBackLink" class="store-back" href="?store=mk-trader-hub" hidden>← All sarees</a>
-  <div id="storeGrid" class="store-grid"></div><div id="storeEmpty" class="store-empty" hidden>Our saree collection is being prepared. Please check back soon.</div>
- </main><footer class="store-footer">MK TRADER HUB © 2026 · Premium sarees</footer>
+  <section id="storeCollection">
+   <div class="store-section-head"><div><h2>Our Collection</h2><p>Find the saree that tells your story.</p></div><span id="storeProductCount" class="store-muted"></span></div>
+   <div class="store-search-row"><input id="storeSearch" class="store-search" type="search" placeholder="Search sarees, fabric or colour..." oninput="filterPublicStore()" aria-label="Search sarees"></div>
+   <div id="storeCategories" class="store-categories"></div>
+   <div id="storeGrid" class="store-grid"></div><div id="storeEmpty" class="store-empty" hidden>Our saree collection is being prepared. Please check back soon.</div>
+  </section>
+  <section id="storeWhyUs" class="store-trust"><div>✦ Curated Collections</div><div>♡ Traditional Elegance</div><div>✓ Easy WhatsApp Orders</div></section>
+ </main>
+ <footer id="storeContact" class="store-footer"><strong>MK TRADER HUB</strong><div>Premium sarees, selected with care.</div><p>Questions or orders? Contact us through WhatsApp from any product page.</p><a href="./">Business Login</a><p>© 2026 MK TRADER HUB · Powered by MK Traders AI Studio</p></footer>
 </div>
 <div id="authView" class="auth-wrap">
  <div class="auth-card">
@@ -1033,25 +1089,32 @@ function publicProductImage(product){
  if(product.image_url.startsWith('storage:'))return db.storage.from('mk-storefront-images').getPublicUrl(product.image_url.slice(8)).data.publicUrl;
  return product.image_url;
 }
+let publicStoreData=null,publicStoreItems=[],publicStoreCategory='All',publicStoreWishlist=[];
+try{publicStoreWishlist=JSON.parse(localStorage.getItem('mkth-store-wishlist')||'[]')}catch(e){publicStoreWishlist=[]}
+function saveStoreWishlist(){try{localStorage.setItem('mkth-store-wishlist',JSON.stringify(publicStoreWishlist))}catch(e){}const n=$('storeWishCount');if(n)n.textContent=String(publicStoreWishlist.length);const c=$('storeWishCount');if(c)c.title=publicStoreWishlist.length+' saved items'}
+function toggleStoreWishlist(id){publicStoreWishlist=publicStoreWishlist.includes(id)?publicStoreWishlist.filter(x=>x!==id):[...publicStoreWishlist,id];saveStoreWishlist();if(publicStoreData)renderStoreProducts(publicStoreItems);toast(publicStoreWishlist.includes(id)?'Added to your wishlist.':'Removed from your wishlist.')}
+function showStoreWishlist(){if(!publicStoreData)return;const ids=publicStoreWishlist;const matches=publicStoreItems.filter(p=>ids.includes(p.id));$('storeHeading').textContent='Your Wishlist';$('storeTagline').textContent='Your favourite MK Trader Hub sarees, saved in this browser.';$('storeBackLink').hidden=false;$('storeBackLink').href='?store='+encodeURIComponent(publicStoreData.store.slug);$('storeGrid').className='store-grid';$('storeGrid').innerHTML=matches.map(p=>storeProductCard(p,publicStoreData.store)).join('');$('storeEmpty').hidden=matches.length>0;$('storeEmpty').textContent=matches.length?'':'No saved sarees yet. Tap the heart on a product to save it.';$('storeCategories').innerHTML=''}
+function storeProductCard(p,store){const image=publicProductImage(p),href='?store='+encodeURIComponent(store.slug)+'&product='+encodeURIComponent(p.id),saved=publicStoreWishlist.includes(p.id),available=Number(p.stock_qty)>0;return '<article class="store-card">'+(image?'<a href="'+clean(href)+'"><img src="'+clean(image)+'" alt="'+clean(p.title)+'" loading="lazy"></a>':'<a href="'+clean(href)+'"><div class="store-empty">Photo coming soon</div></a>')+'<div class="store-card-info"><div class="store-card-topline"><span class="store-tag">'+clean(p.category||'SAREE')+'</span><button class="store-heart" type="button" aria-label="Toggle wishlist" onclick="toggleStoreWishlist(\''+clean(p.id)+'\')">'+(saved?'♥':'♡')+'</button></div><h2>'+clean(p.title)+'</h2><div class="store-price">₹'+Number(p.price||0).toLocaleString('en-IN')+'</div><p class="store-stock">'+(available?'✓ In stock':'Currently unavailable')+'</p><div class="store-card-actions"><a href="'+clean(href)+'">VIEW DETAILS</a>'+(available?'<button type="button" onclick="window.location.href=\''+clean(href)+'\'">SHOP NOW</button>':'')+'</div></div></article>'}
+function renderStoreProducts(items){const grid=$('storeGrid');if(!grid)return;grid.className='store-grid';grid.innerHTML=items.map(p=>storeProductCard(p,publicStoreData.store)).join('');$('storeEmpty').hidden=items.length>0;$('storeEmpty').textContent='No matching sarees found. Try another search or category.';$('storeProductCount').textContent=items.length+' styles';saveStoreWishlist()}
+function filterPublicStore(){if(!publicStoreData)return;const q=($('storeSearch')?.value||'').trim().toLowerCase();const list=publicStoreItems.filter(p=>(publicStoreCategory==='All'||String(p.category||'').toLowerCase()===publicStoreCategory.toLowerCase())&&[p.title,p.fabric,p.color,p.category,p.description].some(v=>String(v||'').toLowerCase().includes(q)));renderStoreProducts(list)}
 function renderPublicStore(data,productId){
- const store=data.store,items=data.products||[],baseUrl=location.origin+location.pathname+'?store='+encodeURIComponent(store.slug);
- $('storeHeading').textContent=productId?(items[0]?.title||'Saree details'):'Discover your perfect saree';
- $('storeTagline').textContent=store.tagline||'Traditional elegance, curated for every occasion.';
- $('storeGrid').innerHTML='';$('storeEmpty').hidden=items.length>0;$('storeBackLink').hidden=!productId;
+ publicStoreData=data;publicStoreItems=data.products||[];publicStoreCategory='All';const store=data.store,items=publicStoreItems,baseUrl=location.origin+location.pathname+'?store='+encodeURIComponent(store.slug);
+ $('storeHeading').textContent=productId?(items[0]?.title||'Saree details'):'Discover your perfect saree';$('storeTagline').textContent=store.tagline||'Traditional elegance, curated for every occasion.';$('storeGrid').innerHTML='';$('storeEmpty').hidden=items.length>0;$('storeBackLink').hidden=!productId;
  if(productId&&items.length){
   const p=items[0],image=publicProductImage(p),order=storeOrderLink(p,store),canonical=baseUrl+'&product='+encodeURIComponent(p.id);
-  $('storeGrid').className='';
-  $('storeGrid').innerHTML='<article class="store-detail">'+(image?'<img src="'+clean(image)+'" alt="'+clean(p.title)+'">':'<div class="store-empty">Product photo coming soon</div>')+'<div><div class="eyebrow">'+clean(p.category||'SAREE COLLECTION')+'</div><h1>'+clean(p.title)+'</h1><div class="store-price">₹'+Number(p.price||0).toLocaleString('en-IN')+'</div><p class="store-muted">'+clean(p.description||'Beautifully selected for your wardrobe.')+'</p>'+(p.fabric?'<p class="store-muted"><b>Fabric:</b> '+clean(p.fabric)+'</p>':'')+(p.color?'<p class="store-muted"><b>Colour:</b> '+clean(p.color)+'</p>':'')+'<p class="store-muted">'+(Number(p.stock_qty)>0?'In stock':'Currently out of stock')+'</p>'+(order&&Number(p.stock_qty)>0?'<a class="store-order" href="'+clean(order)+'" target="_blank" rel="noopener">Order on WhatsApp</a>':'<p class="store-muted">WhatsApp ordering will be available once the store contact is added.</p>')+'</div></article>';
+  $('storeGrid').className='';$('storeCategories').innerHTML='';$('storeSearch').parentElement.hidden=true;$('storeCollection').querySelector('.store-section-head h2').textContent='Product Details';
+  $('storeGrid').innerHTML='<article class="store-detail">'+(image?'<img src="'+clean(image)+'" alt="'+clean(p.title)+'">':'<div class="store-empty">Product photo coming soon</div>')+'<div class="store-detail-copy"><div class="eyebrow">'+clean(p.category||'SAREE COLLECTION')+'</div><h1>'+clean(p.title)+'</h1><div class="store-price">₹'+Number(p.price||0).toLocaleString('en-IN')+'</div><p class="store-muted">'+clean(p.description||'Beautifully selected for your wardrobe.')+'</p>'+(p.fabric?'<p class="store-muted"><b>Fabric:</b> '+clean(p.fabric)+'</p>':'')+(p.color?'<p class="store-muted"><b>Colour:</b> '+clean(p.color)+'</p>':'')+'<p class="store-muted">'+(Number(p.stock_qty)>0?'✓ In stock':'Currently out of stock')+'</p>'+(order&&Number(p.stock_qty)>0?'<a class="store-order" href="'+clean(order)+'" target="_blank" rel="noopener">Order on WhatsApp</a>':'<p class="store-muted">WhatsApp ordering will be available once the store contact is added.</p>')+'<button class="store-category" style="margin-top:12px" onclick="toggleStoreWishlist(\''+clean(p.id)+'\')">'+(publicStoreWishlist.includes(p.id)?'♥ Saved to Wishlist':'♡ Add to Wishlist')+'</button></div></article>';
   setStoreMeta(p.title+' | MK Trader Hub','Shop '+p.title+' at MK Trader Hub. '+(p.fabric||'Premium saree')+'. Price ₹'+Number(p.price||0).toLocaleString('en-IN')+'.',canonical,{'@context':'https://schema.org','@type':'Product','name':p.title,'description':p.description||p.title,'image':image?[image]:undefined,'sku':p.sku||undefined,'brand':{'@type':'Brand','name':'MK Trader Hub'},'offers':{'@type':'Offer','priceCurrency':'INR','price':String(p.price||0),'availability':Number(p.stock_qty)>0?'https://schema.org/InStock':'https://schema.org/OutOfStock','url':canonical}});
  }else{
-  $('storeGrid').className='store-grid';
-  $('storeGrid').innerHTML=items.map(p=>{
-   const image=publicProductImage(p),href='?store='+encodeURIComponent(store.slug)+'&product='+encodeURIComponent(p.id);
-   return '<a class="store-card" href="'+clean(href)+'" style="text-decoration:none;color:inherit">'+(image?'<img src="'+clean(image)+'" alt="'+clean(p.title)+'" loading="lazy">':'<div class="store-empty">Photo coming soon</div>')+'<div class="store-card-info"><h2>'+clean(p.title)+'</h2><div class="store-price">₹'+Number(p.price||0).toLocaleString('en-IN')+'</div><p class="store-muted">'+(Number(p.stock_qty)>0?'In stock':'Out of stock')+'</p></div></a>';
-  }).join('');
+  $('storeSearch').parentElement.hidden=false;$('storeCollection').querySelector('.store-section-head h2').textContent='Our Collection';
+  const cats=['All',...new Set(items.map(p=>String(p.category||'Saree').trim()).filter(Boolean))];$('storeCategories').innerHTML=cats.map(c=>'<button type="button" class="store-category '+(c==='All'?'active':'')+'" onclick="selectStoreCategory(\''+clean(c)+'\',this)">'+clean(c)+'</button>').join('');
+  renderStoreProducts(items);
   setStoreMeta('Premium Sarees Online | MK Trader Hub','Explore premium sarees at MK Trader Hub. View product details and order directly through WhatsApp.',baseUrl,{'@context':'https://schema.org','@type':'Store','name':store.name,'description':store.tagline,'url':baseUrl,'hasOfferCatalog':{'@type':'OfferCatalog','name':'Saree Collection','itemListElement':items.map((p,i)=>({'@type':'ListItem','position':i+1,'url':baseUrl+'&product='+encodeURIComponent(p.id),'name':p.title}))}});
  }
+ saveStoreWishlist();
 }
+function selectStoreCategory(category,button){publicStoreCategory=category;document.querySelectorAll('.store-category').forEach(b=>b.classList.toggle('active',b===button));filterPublicStore()}
+
 function renderShopChoice(data,p){const store=data.store,meesho=safeShopUrl(p.platform_prices?.meesho_url),website=safeShopUrl(p.platform_prices?.website_url)||(p.is_published?location.origin+location.pathname+'?store='+encodeURIComponent(store.slug)+'&product='+encodeURIComponent(p.id):'');const image=publicProductImage(p);$('storeHeading').textContent='Choose where to buy';$('storeTagline').textContent='Select your preferred shopping destination.';$('storeBackLink').hidden=true;$('storeGrid').className='';$('storeEmpty').hidden=true;$('storeGrid').innerHTML='<article class="store-detail">'+(image?'<img src="'+clean(image)+'" alt="'+clean(p.title)+'">':'<div class="store-empty">Product photo coming soon</div>')+'<div><div class="eyebrow">'+clean(p.category||'MK TRADER HUB COLLECTION')+'</div><h1>'+clean(p.title)+'</h1><div class="store-price">₹'+Number(p.price||0).toLocaleString('en-IN')+'</div><p class="store-muted">'+clean(p.description||'Beautifully selected for your wardrobe.')+'</p>'+(p.fabric?'<p class="store-muted"><b>Fabric:</b> '+clean(p.fabric)+'</p>':'')+(p.color?'<p class="store-muted"><b>Colour:</b> '+clean(p.color)+'</p>':'')+'<div class="shop-choice-actions">'+(meesho?'<a class="store-order" href="'+clean(meesho)+'" target="_blank" rel="noopener noreferrer">Shop on Meesho</a>':'')+(website?'<a class="store-order" href="'+clean(website)+'" target="_blank" rel="noopener noreferrer">Shop on MK Trader Hub</a>':'')+'</div><p class="store-muted">Choose your preferred store to continue.</p></div></article>';$('storeGrid').querySelectorAll('.shop-choice-actions .store-order').forEach(a=>{a.style.display='block';a.style.margin='10px 0';a.style.textAlign='center'});setStoreMeta(p.title+' | Choose where to buy','Choose Meesho or MK Trader Hub to shop '+p.title+'.',location.href);}
 async function initPublicStore(){
  $('publicStoreView').classList.remove('hidden');$('authView').classList.add('hidden');$('appView').classList.add('hidden');
