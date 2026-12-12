@@ -108,6 +108,8 @@
 .mk-ai-fab{position:fixed;right:18px;bottom:20px;z-index:1200;border:0;border-radius:999px;background:linear-gradient(135deg,#172641,#101a2d);color:#f4d99a;padding:13px 17px;box-shadow:0 10px 28px #101a2d44;font-weight:800;display:flex;align-items:center;gap:9px}
 .mk-ai-panel{position:fixed;right:16px;bottom:82px;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100dvh - 112px));z-index:1201;background:#fff;border:1px solid #e5e9f0;border-radius:20px;box-shadow:0 22px 65px #101a2d33;display:none;overflow:hidden;flex-direction:column}
 .mk-ai-panel.open{display:flex}.mk-ai-head{background:linear-gradient(135deg,#172641,#101a2d);color:#fff;padding:15px 16px;display:flex;justify-content:space-between;align-items:center}.mk-ai-head small{display:block;color:#d9c99f;margin-top:3px}.mk-ai-head button{background:#ffffff20;color:white;border-radius:9px;padding:7px 10px}.mk-ai-hint{padding:10px 14px;background:#f8f6f0;color:#596273;font-size:11px;line-height:1.5}.mk-ai-messages{padding:13px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px;background:#f7f8fb}.mk-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.mk-ai-msg.bot{background:white;border:1px solid #e8ebf1;align-self:flex-start;border-bottom-left-radius:4px}.mk-ai-msg.user{background:#172641;color:white;align-self:flex-end;border-bottom-right-radius:4px}.mk-ai-compose{padding:10px;display:flex;gap:8px;border-top:1px solid #edf0f4;background:white}.mk-ai-compose textarea{resize:none;min-height:43px;max-height:100px;flex:1;border:1px solid #dfe4ec;border-radius:12px;padding:10px;font-size:13px;outline:none}.mk-ai-compose button{background:#d9b66e;color:#182338;border-radius:12px;padding:0 15px;font-weight:800}.mk-ai-compose button:disabled{opacity:.55}.mk-ai-quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px;background:#f7f8fb}.mk-ai-quick button{font-size:11px;background:white;border:1px solid #e2e6ed;border-radius:99px;padding:6px 9px;color:#354258}
+/* Mobile assistant text must wrap fully instead of shrinking/clipping bubbles. */
+.mk-ai-panel{min-height:0;min-width:0}.mk-ai-messages{min-height:0;min-width:0;flex:1 1 auto;overscroll-behavior:contain}.mk-ai-msg{display:block;flex:0 0 auto;min-width:0;width:fit-content;max-width:92%;height:auto;max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.6}.mk-ai-msg.bot,.mk-ai-msg.user{min-height:0}
 @media(max-width:480px){.mk-ai-fab{right:13px;bottom:14px}.mk-ai-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 88px))}}
 
 </style>
@@ -614,6 +616,16 @@ async function compressAIProductPhoto(file){
  if(blob.size>2500000)throw new Error('Photo 2.5 MB se chhoti nahi hui. Chhoti photo select karein.');
  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Photo read nahi ho saki.'));reader.readAsDataURL(blob)});
 }
+async function mkFunctionErrorMessage(error,fallback='Request failed.'){
+ let detail=error?.message||fallback;
+ const response=error?.context;
+ if(response){
+  try{const copy=typeof response.clone==='function'?response.clone():response;const payload=await copy.json();if(payload?.error)detail=String(payload.error);else if(payload?.message)detail=String(payload.message);else if(payload?.msg)detail=String(payload.msg)}
+  catch(_){try{const copy=typeof response.clone==='function'?response.clone():response;const raw=await copy.text();if(raw)detail=raw.slice(0,700)}catch(__){}}
+  if(response.status)detail+=' (HTTP '+response.status+')';
+ }
+ return detail;
+}
 async function analyzeProductPhotos(){
  if(!user||!workspace||!db){toast('Pehle workspace mein sign in karein.',true);return}
  if(aiProductBusy)return;
@@ -641,7 +653,7 @@ async function analyzeProductPhotos(){
   $('pAiReview').hidden=false;
   $('pAiStatus').textContent='AI details ready. Product information aur Meesho listing ko check/edit karein; price aur stock aap bharein.';
   toast('AI details ready. Save karne se pehle review karein.');
- }catch(error){console.error(error);let detail=error.message||'AI analysis failed.';try{if(error.context&&typeof error.context.json==='function'){const payload=await error.context.json();if(payload?.error)detail=payload.error}}catch(_){}$('pAiStatus').textContent=detail;$('pAiStatus').style.color='#b42318';toast(detail,true)}
+ }catch(error){console.error('Photo-to-listing error:',error);const detail=await mkFunctionErrorMessage(error,'AI photo analysis failed.');$('pAiStatus').textContent=detail;$('pAiStatus').style.color='#b42318';toast(detail,true)}
  finally{aiProductBusy=false;$('pAiAnalyzeBtn').disabled=false;$('pAiAnalyzeBtn').textContent='✨ Photo se details generate karein'}
 }
 async function saveProduct(){
@@ -1266,7 +1278,7 @@ async function sendMKAssistant(event){
   if(data?.error)throw new Error(data.error);
   const answer=String(data?.answer||'Is sawal ka jawab abhi nahi mil saka.').slice(0,5000);
   waiting.textContent=answer;mkAiHistory.push({role:'assistant',text:answer});
- }catch(err){let detail=err.message||'Connection error';try{if(err.context&&typeof err.context.json==='function'){const payload=await err.context.json();if(payload?.error)detail=payload.error}}catch(_){}waiting.textContent='Maaf kijiye, jawab nahi aa saka: '+detail;mkAiHistory.pop()}
+ }catch(err){const detail=await mkFunctionErrorMessage(err,'AI assistant connection error.');waiting.textContent='Maaf kijiye, jawab nahi aa saka: '+detail;mkAiHistory.pop()}
  finally{mkAiBusy=false;$('mkAiSend').disabled=false;input.focus();$('mkAiMessages').scrollTop=$('mkAiMessages').scrollHeight}
 }
 
