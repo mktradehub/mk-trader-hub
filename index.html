@@ -641,7 +641,7 @@ async function analyzeProductPhotos(){
   $('pAiReview').hidden=false;
   $('pAiStatus').textContent='AI details ready. Product information aur Meesho listing ko check/edit karein; price aur stock aap bharein.';
   toast('AI details ready. Save karne se pehle review karein.');
- }catch(error){console.error(error);$('pAiStatus').textContent=error.message||'AI analysis failed.';toast(error.message||'AI analysis failed.',true)}
+ }catch(error){console.error(error);let detail=error.message||'AI analysis failed.';try{if(error.context&&typeof error.context.json==='function'){const payload=await error.context.json();if(payload?.error)detail=payload.error}}catch(_){}$('pAiStatus').textContent=detail;$('pAiStatus').style.color='#b42318';toast(detail,true)}
  finally{aiProductBusy=false;$('pAiAnalyzeBtn').disabled=false;$('pAiAnalyzeBtn').textContent='✨ Photo se details generate karein'}
 }
 async function saveProduct(){
