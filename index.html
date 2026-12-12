@@ -288,6 +288,7 @@
       <div class="field"><label for="autoReelTitle">Product title</label><input id="autoReelTitle" maxlength="70" placeholder="Premium Banarasi Saree"></div>
       <div class="field"><label for="autoReelPrice">Price (optional)</label><input id="autoReelPrice" maxlength="30" placeholder="₹999"></div>
       <div class="field"><label for="autoReelMusic">Background music (optional)</label><input id="autoReelMusic" type="file" accept="audio/*"></div>
+      <div class="field"><label for="aiReelClips">AI Fashion video clips (2–10, Google Flow se downloaded)</label><input id="aiReelClips" type="file" accept="video/*" multiple onchange="loadAIFashionClips(this)"><small class="muted">Google Flow se banaye gaye model-walk/pallu-motion clips yahan select karein. In clips ko music aur MK TRADER HUB branding ke saath ek Reel mein joda jayega.</small></div><div id="aiReelClipStatus" class="notice">Abhi AI video clips select nahi kiye gaye.</div><div class="toolbar"><button class="btn dark" type="button" id="aiReelCreateBtn" onclick="createAIFashionReel()" disabled>Combine AI clips into Reel</button></div>
       <div class="notice">Reel mein aapki asli product photos hi rahengi—saree ka rang, print aur border AI se badle nahi jayenge. Free cinematic motion/transitions browser mein locally render honge; koi paid AI video service use nahi hogi. MP4 support browser par depend karta hai.</div>
       <div class="toolbar"><button class="btn dark" id="autoReelCreateBtn" type="button" onclick="createAutoInstagramReel()" disabled>Create my Reel</button><button class="btn soft" type="button" onclick="resetAutoReelMaker()">Reset</button></div>
       <p id="autoReelStatus" class="muted">Photos select karne ke baad Create my Reel dabayein.</p>
@@ -654,9 +655,82 @@ async function createAutoInstagramReel(){
  }catch(e){$('autoReelStatus').textContent=e.message||'Reel create nahi ho saki.';toast(e.message||'Reel create nahi ho saki.',true)}
  finally{autoReelBusy=false;$('autoReelCreateBtn').disabled=autoReelPhotos.length<2;stream.getTracks().forEach(t=>t.stop());if(audioElement){audioElement.pause();audioElement.removeAttribute('src');audioElement.load()}if(audioContext)await audioContext.close().catch(()=>{})}
 }
+
+let aiFashionClips=[];
+function clearAIFashionClips(){aiFashionClips.forEach(x=>{if(x.url)URL.revokeObjectURL(x.url)});aiFashionClips=[]}
+function loadAIFashionClips(input){
+ const files=Array.from(input.files||[]);
+ if(files.length<2||files.length>10){input.value='';toast('2 se 10 AI video clips select karein.',true);return}
+ if(files.some(f=>!f.type.startsWith('video/'))||files.some(f=>f.size>150*1024*1024)){input.value='';toast('Sirf video files select karein; har clip 150 MB se chhoti ho.',true);return}
+ clearAIFashionClips();
+ aiFashionClips=files.map(file=>({file,url:URL.createObjectURL(file),video:null}));
+ $('aiReelClipStatus').textContent=files.length+' AI video clips selected. Ab Combine AI clips into Reel dabayein.';
+ $('aiReelCreateBtn').disabled=false;
+}
+async function createAIFashionReel(){
+ if(autoReelBusy)return;
+ if(aiFashionClips.length<2){toast('Pehle 2 se 10 AI video clips select karein.',true);return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Chrome mein video rendering supported nahi hai. Chrome update karke try karein.',true);return}
+ const mime=supportedReelMime();if(!mime){toast('Is browser mein MP4/WebM recording support nahi mila.',true);return}
+ autoReelBusy=true;$('aiReelCreateBtn').disabled=true;$('autoReelCreateBtn').disabled=true;
+ $('autoReelStatus').textContent='AI fashion clips combine ho rahe hain…';
+ const canvas=$('autoReelCanvas'),ctx=canvas.getContext('2d');canvas.width=540;canvas.height=960;
+ const stream=canvas.captureStream(24),chunks=[];let audioContext=null,audioElement=null;
+ const videos=[];
+ const drawBrand=()=>{
+  const w=canvas.width,h=canvas.height,g=ctx.createLinearGradient(0,h*.62,0,h);
+  g.addColorStop(0,'rgba(10,17,30,0)');g.addColorStop(1,'rgba(10,17,30,.92)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.textAlign='left';ctx.fillStyle='#e6c783';ctx.font='bold 18px Arial';ctx.fillText('MK TRADER HUB',30,h-112);
+  ctx.fillStyle='#fff';ctx.font='bold 30px Arial';wrapAutoReelText(ctx,$('autoReelTitle')?.value||'Premium Saree',30,h-72,w-60,36,1);
+  const price=$('autoReelPrice')?.value.trim();if(price){ctx.fillStyle='#f0d79f';ctx.font='bold 21px Arial';ctx.fillText(price,30,h-26)}
+  ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.fillText('SHOP NOW  →',w-30,h-26);
+ };
+ const drawVideo=(v)=>{
+  const w=canvas.width,h=canvas.height,scale=Math.max(w/v.videoWidth,h/v.videoHeight),dw=v.videoWidth*scale,dh=v.videoHeight*scale;
+  ctx.fillStyle='#101522';ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.filter='blur(25px) brightness(.35)';ctx.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh);ctx.restore();
+  const fit=Math.min((w*.97)/v.videoWidth,(h*.82)/v.videoHeight),fw=v.videoWidth*fit,fh=v.videoHeight*fit;
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=22;ctx.drawImage(v,(w-fw)/2,(h-fh)/2-8,fw,fh);ctx.restore();
+  drawBrand();
+ };
+ try{
+  for(let i=0;i<aiFashionClips.length;i++){
+   const item=aiFashionClips[i],v=document.createElement('video');v.src=item.url;v.muted=true;v.playsInline=true;v.preload='auto';
+   await new Promise((resolve,reject)=>{v.onloadedmetadata=resolve;v.onerror=()=>reject(new Error('AI clip '+(i+1)+' load nahi hui.'));v.load()});
+   if(!Number.isFinite(v.duration)||v.duration<0.5)throw new Error('AI clip '+(i+1)+' ki duration valid nahi hai.');
+   videos.push(v);
+  }
+  const music=$('autoReelMusic').files?.[0];
+  if(music&&window.AudioContext){audioContext=new AudioContext();audioElement=new Audio(URL.createObjectURL(music));audioElement.loop=true;const source=audioContext.createMediaElementSource(audioElement),dest=audioContext.createMediaStreamDestination();source.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioContext.resume();await audioElement.play()}
+  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});
+  const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onerror=()=>reject(new Error('Reel recording fail ho gayi.'));recorder.onstop=resolve});
+  recorder.start(250);
+  for(let i=0;i<videos.length;i++){
+   const v=videos[i];v.currentTime=0;await v.play();
+   await new Promise(resolve=>{
+    const paint=()=>{if(v.ended||v.paused){resolve();return}drawVideo(v);$('autoReelStatus').textContent='AI clips combine ho rahe hain… '+(i+1)+'/'+videos.length;requestAnimationFrame(paint)};
+    requestAnimationFrame(paint);
+    v.onended=resolve;
+   });
+   v.pause();
+  }
+  recorder.stop();await finished;
+  autoReelBlob=new Blob(chunks,{type:mime.split(';')[0]});if(!autoReelBlob.size)throw new Error('Output video empty hai.');
+  if(autoReelUrl)URL.revokeObjectURL(autoReelUrl);autoReelUrl=URL.createObjectURL(autoReelBlob);
+  const ext=mime.includes('mp4')?'mp4':'webm';autoReelFile=new File([autoReelBlob],'MK-Trader-Hub-AI-Fashion-Reel.'+ext,{type:autoReelBlob.type});
+  const output=$('autoReelOutput');output.src=autoReelUrl;output.classList.remove('hidden');$('autoReelDownloadBtn').disabled=false;$('autoReelShareBtn').disabled=false;
+  $('autoReelStatus').textContent='AI Fashion Reel ready! '+ext.toUpperCase()+' · '+(autoReelBlob.size/1024/1024).toFixed(1)+' MB. Preview karke download/share karein.';
+  selectedInstagramReelFile=autoReelFile;
+  if($('igReelVideoPreview')){if(instagramReelObjectUrl)URL.revokeObjectURL(instagramReelObjectUrl);instagramReelObjectUrl=autoReelUrl;$('igReelVideoPreview').src=autoReelUrl;$('igReelVideoPreview').classList.remove('hidden');$('igReelShareVideoBtn').disabled=false;$('igReelUploadStatus').textContent='AI Fashion Reel ready. Share video to Instagram dabayein.'}
+  toast('AI Fashion Reel ready!');
+ }catch(e){$('autoReelStatus').textContent=e.message||'AI Reel create nahi ho saki.';toast(e.message||'AI Reel create nahi ho saki.',true)}
+ finally{videos.forEach(v=>{v.pause();v.removeAttribute('src');v.load()});autoReelBusy=false;$('aiReelCreateBtn').disabled=aiFashionClips.length<2;$('autoReelCreateBtn').disabled=autoReelPhotos.length<2;stream.getTracks().forEach(t=>t.stop());if(audioElement){audioElement.pause();audioElement.removeAttribute('src');audioElement.load()}if(audioContext)await audioContext.close().catch(()=>{})}
+}
+
 function downloadAutoInstagramReel(){if(!autoReelBlob||!autoReelUrl){toast('Pehle Reel create karein.',true);return}const a=document.createElement('a');a.href=autoReelUrl;a.download=autoReelFile?.name||'MK-Trader-Hub-Reel.webm';document.body.appendChild(a);a.click();a.remove()}
 async function shareAutoInstagramReel(){if(!autoReelFile){toast('Pehle Reel create karein.',true);return}try{if(navigator.share&&navigator.canShare?.({files:[autoReelFile]})){await navigator.share({files:[autoReelFile],title:'MK Trader Hub Instagram Reel'});$('autoReelStatus').textContent='Share menu open ho gaya. Instagram select karke final Reel review aur publish karein.'}else{downloadAutoInstagramReel();toast('Video download kar di. Instagram app mein + → Reel se upload karein.')}}catch(e){if(e.name!=='AbortError')toast('Share menu open nahi hua. Video download karke Instagram mein upload karein.',true)}}
-function resetAutoReelMaker(){clearAutoReelPhotos();if(autoReelUrl)URL.revokeObjectURL(autoReelUrl);autoReelUrl='';autoReelBlob=null;autoReelFile=null;$('autoReelPhotos').value='';$('autoReelMusic').value='';$('autoReelTitle').value='';$('autoReelPrice').value='';$('autoReelPhotoThumbs').innerHTML='<div class="notice">Abhi photos select nahi ki gayi hain.</div>';$('autoReelOutput').pause();$('autoReelOutput').removeAttribute('src');$('autoReelOutput').classList.add('hidden');$('autoReelCreateBtn').disabled=true;$('autoReelDownloadBtn').disabled=true;$('autoReelShareBtn').disabled=true;$('autoReelStatus').textContent='Photos select karne ke baad Create my Reel dabayein.';drawAutoReelPreview()}
+function resetAutoReelMaker(){clearAutoReelPhotos();if(autoReelUrl)URL.revokeObjectURL(autoReelUrl);autoReelUrl='';autoReelBlob=null;autoReelFile=null;$('autoReelPhotos').value='';$('aiReelClips').value='';clearAIFashionClips();$('aiReelClipStatus').textContent='Abhi AI video clips select nahi kiye gaye.';$('aiReelCreateBtn').disabled=true;$('autoReelMusic').value='';$('autoReelTitle').value='';$('autoReelPrice').value='';$('autoReelPhotoThumbs').innerHTML='<div class="notice">Abhi photos select nahi ki gayi hain.</div>';$('autoReelOutput').pause();$('autoReelOutput').removeAttribute('src');$('autoReelOutput').classList.add('hidden');$('autoReelCreateBtn').disabled=true;$('autoReelDownloadBtn').disabled=true;$('autoReelShareBtn').disabled=true;$('autoReelStatus').textContent='Photos select karne ke baad Create my Reel dabayein.';drawAutoReelPreview()}
 
 let selectedInstagramReelFile=null,instagramReelObjectUrl='';
 function previewInstagramReelVideo(input){
