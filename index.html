@@ -265,7 +265,7 @@
   <section id="reels" class="page">
    <div class="panel"><div class="panel-head"><h2>Instagram Reels & Shop Link Studio</h2><span class="badge">Meesho + MK Trader Hub</span></div>
     <p class="muted">Select a product and create one shareable Shop Now link. Customers will see the available buying choices for that exact product.</p>
-    <div class="field"><label>Choose product</label><select id="reelProduct" onchange="updateReelShopPreview()"></select></div>
+    <div class="field"><label>Choose product</label><select id="reelProduct" onchange="updateReelShopPreview();renderSavedReelGallery()"></select></div>
     <div id="reelShopPreview" class="notice">Select a product to preview its shopping options.</div>
     <div class="field"><label>Shop Now link for Instagram bio, ad or Reel campaign</label><input id="reelShopUrl" type="url" readonly placeholder="Select a product first"></div>
     <div class="toolbar"><button class="btn dark" onclick="makeReelShopLink()">Generate Shop Now link</button><button class="btn soft" onclick="copyReelShopLink()">Copy link</button><button class="btn soft" onclick="openReelShopLink()">Preview customer page</button><button class="btn soft" onclick="shareReelShopLink()">Share</button></div>
@@ -280,14 +280,14 @@
     <p class="muted">Tip: real product photos/video use karein, price aur fabric details post karne se pehle verify karein. Organic Reel ke caption mein Shop Now URL clickable nahi hota—link bio/Story mein share karein ya paid ad destination mein use karein.</p>
    </div>
    <div class="panel" id="autoReelMakerPanel"><div class="panel-head"><h2>Photo se Instagram Reel banayein</h2><span class="badge green">Auto Reel Maker</span></div>
-    <p class="muted">2–3 asli product photos upload karein. Website unhe vertical 9:16 Reel mein smooth zoom, transitions, product title aur Shop Now text ke saath video banayegi.</p>
+    <p class="muted">Selected product ki saved catalogue photos use karein ya 2–10 photos upload karein. Har pose alag shot mein aayega; complete saree ko crop kiye bina cinematic zoom, pan aur transitions ke saath 9:16 Reel banegi. Free browser-based editing—koi paid AI charge nahi.</p>
     <div class="reel-maker-grid"><div>
-      <div class="field"><label for="autoReelPhotos">Saree ki 2 ya 3 photos select karein</label><input id="autoReelPhotos" type="file" accept="image/*" multiple onchange="loadAutoReelPhotos(this)"></div>
+      <div class="field"><label for="autoReelPhotos">Extra catalogue photos upload karein (2–10)</label><input id="autoReelPhotos" type="file" accept="image/*" multiple onchange="loadAutoReelPhotos(this)"></div><div class="toolbar"><button class="btn soft" type="button" onclick="loadSavedProductReelPhotos()">Use all saved photos of selected product</button><button class="btn soft" type="button" onclick="saveReelPhotosToProduct()">Save uploaded photos to product gallery</button></div><div id="reelSavedGallery" class="notice">Select a product to see its saved catalogue photos.</div>
       <div id="autoReelPhotoThumbs" class="reel-photo-thumbs"><div class="notice">Abhi photos select nahi ki gayi hain.</div></div>
       <div class="field"><label for="autoReelTitle">Product title</label><input id="autoReelTitle" maxlength="70" placeholder="Premium Banarasi Saree"></div>
       <div class="field"><label for="autoReelPrice">Price (optional)</label><input id="autoReelPrice" maxlength="30" placeholder="₹999"></div>
       <div class="field"><label for="autoReelMusic">Background music (optional)</label><input id="autoReelMusic" type="file" accept="audio/*"></div>
-      <div class="notice">Reel aapki original photos se banegi—koi AI model ya nayi product image invent nahi hogi. Video browser mein locally render hoga. MP4 support browser par depend karta hai; agar phone sirf WebM banaye to Instagram compatibility alag ho sakti hai.</div>
+      <div class="notice">Reel mein aapki asli product photos hi rahengi—saree ka rang, print aur border AI se badle nahi jayenge. Free cinematic motion/transitions browser mein locally render honge; koi paid AI video service use nahi hogi. MP4 support browser par depend karta hai.</div>
       <div class="toolbar"><button class="btn dark" id="autoReelCreateBtn" type="button" onclick="createAutoInstagramReel()" disabled>Create my Reel</button><button class="btn soft" type="button" onclick="resetAutoReelMaker()">Reset</button></div>
       <p id="autoReelStatus" class="muted">Photos select karne ke baad Create my Reel dabayein.</p>
      </div><div>
@@ -479,7 +479,7 @@ async function saveProduct(){
  await loadAll();resetProductForm();toast(id?'Product and stock history updated':'Product and opening stock saved')
 }
 async function archiveProduct(id){if(!confirm('Archive this product? It will no longer appear in active catalogue.'))return;const r=await db.from('products').update({status:'archived'}).eq('id',id).eq('workspace_id',workspace.id);if(r.error){toast(r.error.message,true);return}await loadAll();toast('Product archived')}
-function renderSelects(){const opts=products.filter(p=>p.status!=='archived').map(p=>'<option value="'+p.id+'">'+clean(p.title)+' · '+Number(p.stock_qty||0)+' in stock</option>').join('');['stockProduct','orderProduct','listingProduct','photoProduct','reelProduct'].forEach(id=>{$(id).innerHTML=opts||'<option value="">Add products first</option>'});if($('orderProduct').value)updateOrderPrice();$('orderProduct').onchange=updateOrderPrice;if($('reelProduct'))updateReelShopPreview();$('reelProduct').onchange=updateReelShopPreview;$('orderPlatform').onchange=updateOrderPrice}
+function renderSelects(){const opts=products.filter(p=>p.status!=='archived').map(p=>'<option value="'+p.id+'">'+clean(p.title)+' · '+Number(p.stock_qty||0)+' in stock</option>').join('');['stockProduct','orderProduct','listingProduct','photoProduct','reelProduct'].forEach(id=>{$(id).innerHTML=opts||'<option value="">Add products first</option>'});if($('orderProduct').value)updateOrderPrice();$('orderProduct').onchange=updateOrderPrice;if($('reelProduct')){updateReelShopPreview();renderSavedReelGallery()}$('reelProduct').onchange=()=>{updateReelShopPreview();renderSavedReelGallery()};$('orderPlatform').onchange=updateOrderPrice}
 function safeShopUrl(value){try{const u=new URL(String(value||'').trim());return u.protocol==='https:'?u.href:''}catch{return ''}}
 function reelShopUrl(product){if(!product)return '';return location.origin+location.pathname+'?shop='+encodeURIComponent(product.id)}
 function updateReelShopPreview(){const p=products.find(x=>x.id===$('reelProduct')?.value);if(!p){$('reelShopPreview').textContent='Select a product to preview its shopping options.';$('reelShopUrl').value='';return}const hasMeesho=!!safeShopUrl(p.platform_prices?.meesho_url),hasWebsite=!!safeShopUrl(p.platform_prices?.website_url)||!!p.is_published;$('reelShopPreview').innerHTML='<b>'+clean(p.title)+'</b><p class="muted">Shop Now page: '+(hasMeesho?'Meesho option available':'Meesho link missing')+' · '+(hasWebsite?'MK Trader Hub option available':'Publish product on your website to enable this option')+'</p>';$('reelShopUrl').value=reelShopUrl(p)}
@@ -506,28 +506,73 @@ async function copyInstagramReelCaption(){
 }
 
 let autoReelPhotos=[],autoReelBlob=null,autoReelUrl='',autoReelFile=null,autoReelBusy=false;
+function clearAutoReelPhotos(){autoReelPhotos.forEach(x=>{if(x.objectUrl)URL.revokeObjectURL(x.objectUrl)});autoReelPhotos=[]}
+function renderAutoReelThumbs(){ $('autoReelPhotoThumbs').innerHTML=autoReelPhotos.length?autoReelPhotos.map((x,i)=>'<div><img src="'+x.url+'" alt="Catalogue pose '+(i+1)+'"><small class="muted">'+clean(x.label||('Pose '+(i+1)))+'</small></div>').join(''):'<div class="notice">Abhi photos select nahi ki gayi hain.</div>'; }
+function setAutoReelPhotos(items){
+ if(items.length<2||items.length>10){items.forEach(x=>{if(x.objectUrl)URL.revokeObjectURL(x.objectUrl)});toast('Reel ke liye 2 se 10 catalogue photos chahiye.',true);return}
+ clearAutoReelPhotos();autoReelPhotos=items;renderAutoReelThumbs();
+ const p=products.find(x=>x.id===$('reelProduct')?.value);
+ if(p){$('autoReelTitle').value=p.title||'';const mp=Number(p.platform_prices?.meesho||0);$('autoReelPrice').value=mp>0?money(mp):money(p.selling_price)}
+ $('autoReelCreateBtn').disabled=false;$('autoReelStatus').textContent=items.length+' catalogue photos ready. Har photo Reel mein alag shot hogi.';drawAutoReelPreview();
+}
 function loadAutoReelPhotos(input){
  const files=Array.from(input.files||[]);
- if(files.length<2||files.length>3){input.value='';toast('Reel ke liye 2 ya 3 photos select karein.',true);return}
+ if(files.length<2||files.length>10){input.value='';toast('2 se 10 photos select karein.',true);return}
  if(files.some(f=>!f.type.startsWith('image/'))||files.some(f=>f.size>12*1024*1024)){input.value='';toast('Sirf image files select karein; har photo 12 MB se chhoti ho.',true);return}
- autoReelPhotos.forEach(x=>URL.revokeObjectURL(x.url));autoReelPhotos=[];
- Promise.all(files.map(file=>new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({file,url,img});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Ek photo open nahi ho saki.'))};img.src=url}))).then(items=>{
-  autoReelPhotos=items;$('autoReelPhotoThumbs').innerHTML=items.map((x,i)=>'<div><img src="'+x.url+'" alt="Reel photo '+(i+1)+'"><small class="muted">Photo '+(i+1)+'</small></div>').join('');
-  const p=products.find(x=>x.id===$('reelProduct')?.value);if(p&&!$('autoReelTitle').value)$('autoReelTitle').value=p.title||'';if(p&&!$('autoReelPrice').value)$('autoReelPrice').value=money(listingPriceForPlatform(p,'meesho'));
-  $('autoReelCreateBtn').disabled=false;$('autoReelStatus').textContent=items.length+' photos ready. Create my Reel dabayein.';drawAutoReelPreview();
- }).catch(e=>{toast(e.message||'Photos load nahi ho sakin.',true);$('autoReelCreateBtn').disabled=true});
+ Promise.all(files.map(file=>new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>resolve({file,url,objectUrl:url,img,label:file.name});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Ek photo open nahi ho saki.'))};img.src=url}))).then(setAutoReelPhotos).catch(e=>{toast(e.message||'Photos load nahi ho sakin.',true);$('autoReelCreateBtn').disabled=true});
+}
+function renderSavedReelGallery(){
+ const p=products.find(x=>x.id===$('reelProduct')?.value),host=$('reelSavedGallery');if(!host)return;
+ if(!p){host.textContent='Select a product to see its saved catalogue photos.';return}
+ const rows=images.filter(x=>x.product_id===p.id);
+ host.innerHTML=rows.length?'<b>'+clean(p.title)+'</b> · '+rows.length+' saved photo(s) available. Use all saved photos button se Reel mein lagayein. '+(safeShopUrl(p.platform_prices?.meesho_url)?'<br>Meesho product link saved.':'<br>Meesho product link abhi add nahi hai.'):'Is product ki gallery mein abhi photo nahi hai. Meesho catalogue photos yahan upload karke save karein.';
+}
+async function loadSavedProductReelPhotos(){
+ const p=products.find(x=>x.id===$('reelProduct')?.value);if(!p){toast('Pehle product select karein.',true);return}
+ const rows=images.filter(x=>x.product_id===p.id);
+ if(rows.length<2){toast('Is product ki gallery mein kam se kam 2 photos honi chahiye. Meesho catalogue photos upload karke save karein.',true);return}
+ const usable=rows.map(x=>({row:x,src:x.image_type==='storage'?x.signed_url:x.image_url})).filter(x=>x.src);
+ try{
+  const items=await Promise.all(usable.map((x,i)=>new Promise((resolve,reject)=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>resolve({img,url:x.src,objectUrl:'',label:x.row.image_type==='storage'?'Saved catalogue photo '+(i+1):'Product photo '+(i+1)});img.onerror=()=>reject(new Error('Saved photo '+(i+1)+' load nahi hui.'));img.src=x.src})));
+  if(items.length<2)throw new Error('At least 2 saved photos are needed.');setAutoReelPhotos(items);
+ }catch(e){toast(e.message||'Saved photos load nahi ho sakin.',true)}
+}
+async function saveReelPhotosToProduct(){
+ const p=products.find(x=>x.id===$('reelProduct')?.value),files=autoReelPhotos.map(x=>x.file).filter(Boolean);
+ if(!p||!workspace){toast('Product select karke sign in karein.',true);return}
+ if(files.length<2){toast('Pehle phone se kam se kam 2 photos upload karein.',true);return}
+ const paths=[];
+ try{
+  $('autoReelStatus').textContent='Product gallery mein photos save ho rahi hain…';
+  for(let i=0;i<files.length;i++){
+   const file=files[i],path=workspace.id+'/'+p.id+'/'+Date.now()+'-reel-'+i+'.'+(file.name.split('.').pop()||'jpg');
+   const up=await db.storage.from('mk-product-images').upload(path,file,{contentType:file.type,upsert:false});
+   if(up.error)throw up.error;paths.push(path);
+  }
+  const rows=paths.map((path,i)=>({workspace_id:workspace.id,product_id:p.id,image_url:path,image_type:'storage',sort_order:images.filter(x=>x.product_id===p.id).length+i}));
+  const ins=await db.from('product_images').insert(rows);
+  if(ins.error)throw ins.error;
+  await loadAll();renderSavedReelGallery();toast(files.length+' photos product gallery mein save ho gayi.');$('autoReelStatus').textContent='Gallery updated. Ab saved photos load karke Reel banayein.';
+ }catch(e){if(paths.length)await db.storage.from('mk-product-images').remove(paths);toast('Gallery save nahi hui: '+(e.message||'Please try again.'),true)}
+}
+function drawReelPhotoFrame(c,img,w,h,progress=0){
+ c.fillStyle='#111827';c.fillRect(0,0,w,h);
+ const cover=Math.max(w/img.width,h/img.height),bw=img.width*cover,bh=img.height*cover;
+ c.save();c.filter='blur(22px) brightness(.48)';c.globalAlpha=.9;c.drawImage(img,(w-bw)/2,(h-bh)/2,bw,bh);c.restore();
+ const fit=Math.min((w*.94)/img.width,(h*.76)/img.height)*(1+Math.min(1,progress)*.035),dw=img.width*fit,dh=img.height*fit;
+ const drift=Math.sin(progress*Math.PI)*10;c.drawImage(img,(w-dw)/2+drift,(h-dh)/2-18,dw,dh);
 }
 function drawAutoReelPreview(){
  const canvas=$('autoReelCanvas'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.fillStyle='#101a2d';ctx.fillRect(0,0,w,h);
- if(autoReelPhotos.length){const img=autoReelPhotos[0].img,scale=Math.max(w/img.width,h/img.height)*1.04,dw=img.width*scale,dh=img.height*scale;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh)}
- const grad=ctx.createLinearGradient(0,h*.52,0,h);grad.addColorStop(0,'rgba(10,17,30,0)');grad.addColorStop(1,'rgba(10,17,30,.96)');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ if(autoReelPhotos.length)drawReelPhotoFrame(ctx,autoReelPhotos[0].img,w,h,.4);
+ const grad=ctx.createLinearGradient(0,h*.62,0,h);grad.addColorStop(0,'rgba(10,17,30,0)');grad.addColorStop(1,'rgba(10,17,30,.96)');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
  ctx.textAlign='left';ctx.fillStyle='#e6c783';ctx.font='bold 19px Arial';ctx.fillText('MK TRADER HUB',34,h-190);ctx.fillStyle='#fff';ctx.font='bold 34px Arial';wrapAutoReelText(ctx,$('autoReelTitle')?.value||'Premium Saree',34,h-142,w-68,42,2);
- const price=$('autoReelPrice')?.value.trim();if(price){ctx.fillStyle='#f0d79f';ctx.font='bold 26px Arial';ctx.fillText(price,34,h-54)}ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.textAlign='right';ctx.fillText('SHOP NOW  →',w-34,h-54);
+ const price=$('autoReelPrice')?.value.trim();if(price){ctx.fillStyle='#f0d79f';ctx.font='bold 26px Arial';ctx.fillText(price,34,h-54)}ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.textAlign='right';ctx.fillText('LINK IN BIO  →',w-34,h-54);
 }
 function wrapAutoReelText(ctx,text,x,y,maxWidth,lineHeight,maxLines){const words=String(text||'').split(/\s+/);let line='',lines=[];for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);lines.slice(0,maxLines).forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight))}
 function supportedReelMime(){const types=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];return types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||''}
 async function createAutoInstagramReel(){
- if(autoReelBusy)return;if(autoReelPhotos.length<2){toast('Pehle 2 ya 3 photos select karein.',true);return}
+ if(autoReelBusy)return;if(autoReelPhotos.length<2){toast('Pehle 2 se 10 catalogue photos load karein.',true);return}
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast('Is browser mein video rendering supported nahi hai. Chrome update karke try karein.',true);return}
  const mime=supportedReelMime();if(!mime){toast('Is browser mein supported video format nahi mila. Chrome update karke try karein.',true);return}
  autoReelBusy=true;$('autoReelCreateBtn').disabled=true;$('autoReelDownloadBtn').disabled=true;$('autoReelShareBtn').disabled=true;$('autoReelStatus').textContent='Vertical Reel render ho rahi hai. Is page ko khula rakhein…';
@@ -536,10 +581,10 @@ async function createAutoInstagramReel(){
   const music=$('autoReelMusic').files?.[0];if(music&&window.AudioContext){audioContext=new AudioContext();audioElement=new Audio(URL.createObjectURL(music));audioElement.loop=true;const source=audioContext.createMediaElementSource(audioElement),dest=audioContext.createMediaStreamDestination();source.connect(dest);source.connect(audioContext.destination);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioContext.resume();await audioElement.play()}
   const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});const finished=new Promise((resolve,reject)=>{recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};recorder.onerror=()=>reject(new Error('Video recording fail ho gayi.'));recorder.onstop=resolve});recorder.start(250);
   const perPhoto=3400,total=perPhoto*autoReelPhotos.length,startTime=performance.now();
-  function paintFinal(){const img=autoReelPhotos[autoReelPhotos.length-1].img,w=canvas.width,h=canvas.height,scale=Math.max(w/img.width,h/img.height)*1.08,dw=img.width*scale,dh=img.height*scale;ctx.fillStyle='#101a2d';ctx.fillRect(0,0,w,h);ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);drawReelText(ctx,w,h)}
+  function paintFinal(){const img=autoReelPhotos[autoReelPhotos.length-1].img,w=canvas.width,h=canvas.height;drawReelPhotoFrame(ctx,img,w,h,1);drawReelText(ctx,w,h)}
   function drawReelText(c,w,h){const grad=c.createLinearGradient(0,h*.52,0,h);grad.addColorStop(0,'rgba(10,17,30,0)');grad.addColorStop(1,'rgba(10,17,30,.96)');c.fillStyle=grad;c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#e6c783';c.font='bold 19px Arial';c.fillText('MK TRADER HUB',34,h-190);c.fillStyle='#fff';c.font='bold 34px Arial';wrapAutoReelText(c,$('autoReelTitle').value||'Premium Saree',34,h-142,w-68,42,2);const price=$('autoReelPrice').value.trim();if(price){c.fillStyle='#f0d79f';c.font='bold 26px Arial';c.fillText(price,34,h-54)}c.fillStyle='#fff';c.font='bold 20px Arial';c.textAlign='right';c.fillText('SHOP NOW  →',w-34,h-54)}
-  function drawFrame(timestamp){const elapsed=Math.min(total,timestamp-startTime),index=Math.min(autoReelPhotos.length-1,Math.floor(elapsed/perPhoto)),local=(elapsed-index*perPhoto)/perPhoto,item=autoReelPhotos[index],img=item.img,w=canvas.width,h=canvas.height;ctx.fillStyle='#101a2d';ctx.fillRect(0,0,w,h);const scale=Math.max(w/img.width,h/img.height)*(1+Math.min(1,local)*.10),dw=img.width*scale,dh=img.height*scale;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
-   if(index<autoReelPhotos.length-1&&local>.84){const alpha=(local-.84)/.16,next=autoReelPhotos[index+1].img,ns=Math.max(w/next.width,h/next.height)*(1+alpha*.08),nw=next.width*ns,nh=next.height*ns;ctx.globalAlpha=Math.min(1,alpha);ctx.drawImage(next,(w-nw)/2,(h-nh)/2,nw,nh);ctx.globalAlpha=1}
+  function drawFrame(timestamp){const elapsed=Math.min(total,timestamp-startTime),index=Math.min(autoReelPhotos.length-1,Math.floor(elapsed/perPhoto)),local=(elapsed-index*perPhoto)/perPhoto,item=autoReelPhotos[index],img=item.img,w=canvas.width,h=canvas.height;drawReelPhotoFrame(ctx,img,w,h,local);
+   if(index<autoReelPhotos.length-1&&local>.84){const alpha=(local-.84)/.16,next=autoReelPhotos[index+1].img;ctx.globalAlpha=Math.min(1,alpha);drawReelPhotoFrame(ctx,next,w,h,alpha);ctx.globalAlpha=1}
    drawReelText(ctx,w,h);$('autoReelStatus').textContent='Reel ban rahi hai… '+Math.min(100,Math.round(elapsed/total*100))+'%';
    if(elapsed<total)requestAnimationFrame(drawFrame);else{paintFinal();setTimeout(()=>recorder.stop(),250)}
   }
@@ -551,7 +596,7 @@ async function createAutoInstagramReel(){
 }
 function downloadAutoInstagramReel(){if(!autoReelBlob||!autoReelUrl){toast('Pehle Reel create karein.',true);return}const a=document.createElement('a');a.href=autoReelUrl;a.download=autoReelFile?.name||'MK-Trader-Hub-Reel.webm';document.body.appendChild(a);a.click();a.remove()}
 async function shareAutoInstagramReel(){if(!autoReelFile){toast('Pehle Reel create karein.',true);return}try{if(navigator.share&&navigator.canShare?.({files:[autoReelFile]})){await navigator.share({files:[autoReelFile],title:'MK Trader Hub Instagram Reel'});$('autoReelStatus').textContent='Share menu open ho gaya. Instagram select karke final Reel review aur publish karein.'}else{downloadAutoInstagramReel();toast('Video download kar di. Instagram app mein + → Reel se upload karein.')}}catch(e){if(e.name!=='AbortError')toast('Share menu open nahi hua. Video download karke Instagram mein upload karein.',true)}}
-function resetAutoReelMaker(){autoReelPhotos.forEach(x=>URL.revokeObjectURL(x.url));autoReelPhotos=[];if(autoReelUrl)URL.revokeObjectURL(autoReelUrl);autoReelUrl='';autoReelBlob=null;autoReelFile=null;$('autoReelPhotos').value='';$('autoReelMusic').value='';$('autoReelTitle').value='';$('autoReelPrice').value='';$('autoReelPhotoThumbs').innerHTML='<div class="notice">Abhi photos select nahi ki gayi hain.</div>';$('autoReelOutput').pause();$('autoReelOutput').removeAttribute('src');$('autoReelOutput').classList.add('hidden');$('autoReelCreateBtn').disabled=true;$('autoReelDownloadBtn').disabled=true;$('autoReelShareBtn').disabled=true;$('autoReelStatus').textContent='Photos select karne ke baad Create my Reel dabayein.';drawAutoReelPreview()}
+function resetAutoReelMaker(){clearAutoReelPhotos();if(autoReelUrl)URL.revokeObjectURL(autoReelUrl);autoReelUrl='';autoReelBlob=null;autoReelFile=null;$('autoReelPhotos').value='';$('autoReelMusic').value='';$('autoReelTitle').value='';$('autoReelPrice').value='';$('autoReelPhotoThumbs').innerHTML='<div class="notice">Abhi photos select nahi ki gayi hain.</div>';$('autoReelOutput').pause();$('autoReelOutput').removeAttribute('src');$('autoReelOutput').classList.add('hidden');$('autoReelCreateBtn').disabled=true;$('autoReelDownloadBtn').disabled=true;$('autoReelShareBtn').disabled=true;$('autoReelStatus').textContent='Photos select karne ke baad Create my Reel dabayein.';drawAutoReelPreview()}
 
 let selectedInstagramReelFile=null,instagramReelObjectUrl='';
 function previewInstagramReelVideo(input){
