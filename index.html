@@ -1266,7 +1266,7 @@ async function sendMKAssistant(event){
   if(data?.error)throw new Error(data.error);
   const answer=String(data?.answer||'Is sawal ka jawab abhi nahi mil saka.').slice(0,5000);
   waiting.textContent=answer;mkAiHistory.push({role:'assistant',text:answer});
- }catch(err){waiting.textContent='Maaf kijiye, abhi jawab nahi aa saka: '+(err.message||'Connection error');mkAiHistory.pop()}
+ }catch(err){let detail=err.message||'Connection error';try{if(err.context&&typeof err.context.json==='function'){const payload=await err.context.json();if(payload?.error)detail=payload.error}}catch(_){}waiting.textContent='Maaf kijiye, jawab nahi aa saka: '+detail;mkAiHistory.pop()}
  finally{mkAiBusy=false;$('mkAiSend').disabled=false;input.focus();$('mkAiMessages').scrollTop=$('mkAiMessages').scrollHeight}
 }
 
