@@ -840,7 +840,7 @@ function generateListing(){
  const titleParts=[String(rawTitle).replace(/\\s+/g,' ').trim()];
  for(const phrase of [category,fabric,colour].filter(Boolean)){if(!hasPhrase(titleParts.join(' '),phrase))titleParts.push(phrase)}
  const titleLimit=platform==='amazon'?200:150;
- let optimizedTitle=titleParts.join(' ').replace(/\\s+/g,' ').trim();
+ let optimizedTitle=dedupeListingTitle(titleParts.join(' '),product).replace(/\\s+/g,' ').trim();
  if(optimizedTitle.length>titleLimit)optimizedTitle=optimizedTitle.slice(0,titleLimit).replace(/\\s+\\S*$/,'').trim();
  $('listingTitle').value=optimizedTitle;
  const detailLines=[category? 'Category: '+category:'',fabric?'Fabric: '+fabric:'',colour?'Colour: '+colour:'',features?'Design / product details: '+features:''].filter(Boolean);
