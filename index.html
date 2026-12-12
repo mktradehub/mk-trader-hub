@@ -529,7 +529,7 @@ function renderSavedReelGallery(){
 }
 async function loadSavedProductReelPhotos(){
  const p=products.find(x=>x.id===$('reelProduct')?.value);if(!p){toast('Pehle product select karein.',true);return}
- const rows=images.filter(x=>x.product_id===p.id);
+ const rows=images.filter(x=>x.product_id===p.id).slice(0,10);
  if(rows.length<2){toast('Is product ki gallery mein kam se kam 2 photos honi chahiye. Meesho catalogue photos upload karke save karein.',true);return}
  const usable=rows.map(x=>({row:x,src:x.image_type==='storage'?x.signed_url:x.image_url})).filter(x=>x.src);
  try{
