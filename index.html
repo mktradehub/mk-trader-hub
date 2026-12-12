@@ -583,7 +583,7 @@ function handleAIProductPhotos(fileList){
  if(aiProductFiles.length>3){aiProductFiles=[];$('pAiPhotos').value='';$('pAiPhotoStatus').textContent='Maximum 3 photos select karein.';toast('Ek baar mein maximum 3 photos upload karein.',true)}
 }
 function nextProductSku(){
- const nums=products.map(p=>String(p.sku||'').match(/^MK-SAR-(\\d+)$/i)).filter(Boolean).map(m=>Number(m[1])||0);
+ const nums=products.map(p=>String(p.sku||'').match(/^MK-SAR-(\d+)$/i)).filter(Boolean).map(m=>Number(m[1])||0);
  return 'MK-SAR-'+String(Math.max(0,...nums)+1).padStart(3,'0');
 }
 async function compressAIProductPhoto(file){
@@ -659,7 +659,8 @@ async function saveProduct(){
  if(aiProductFiles.length && !imageUrl){
   try{
    const file=aiProductFiles[0],path=workspace.id+'/'+productId+'/ai-original-'+Date.now()+'.jpg';
-   const uploaded=await db.storage.from('mk-product-images').upload(path,file,{upsert:true,contentType:file.type||'image/jpeg',cacheControl:'3600'});
+   const compressedData=await compressAIProductPhoto(file),compressedBlob=await (await fetch(compressedData)).blob();
+   const uploaded=await db.storage.from('mk-product-images').upload(path,compressedBlob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
    if(uploaded.error)throw uploaded.error;
    let savedImage;
    if(existingImage)savedImage=await db.from('product_images').update({image_url:path,image_type:'storage'}).eq('id',existingImage.id).eq('workspace_id',workspace.id);
