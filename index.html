@@ -634,7 +634,7 @@ async function analyzeProductPhotos(){
  try{
   const images=await Promise.all(aiProductFiles.map(compressAIProductPhoto));
   const {data,error}=await db.functions.invoke('ai-product-details',{body:{workspace_id:workspace.id,images}});
-  if(error)throw new Error(error.message||'AI service request failed.');
+  if(error){const detail=await mkFunctionErrorMessage(error,'AI service request failed.');throw new Error(detail)}
   if(data?.error)throw new Error(data.error);
   const p=data?.product;if(!p)throw new Error('AI ne product details return nahi ki.');
   aiProductDraft=p;
