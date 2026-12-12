@@ -103,6 +103,13 @@
  @media(hover:none){
   button,.btn{touch-action:manipulation}
  }
+
+/* MK Business AI Assistant */
+.mk-ai-fab{position:fixed;right:18px;bottom:20px;z-index:1200;border:0;border-radius:999px;background:linear-gradient(135deg,#172641,#101a2d);color:#f4d99a;padding:13px 17px;box-shadow:0 10px 28px #101a2d44;font-weight:800;display:flex;align-items:center;gap:9px}
+.mk-ai-panel{position:fixed;right:16px;bottom:82px;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100dvh - 112px));z-index:1201;background:#fff;border:1px solid #e5e9f0;border-radius:20px;box-shadow:0 22px 65px #101a2d33;display:none;overflow:hidden;flex-direction:column}
+.mk-ai-panel.open{display:flex}.mk-ai-head{background:linear-gradient(135deg,#172641,#101a2d);color:#fff;padding:15px 16px;display:flex;justify-content:space-between;align-items:center}.mk-ai-head small{display:block;color:#d9c99f;margin-top:3px}.mk-ai-head button{background:#ffffff20;color:white;border-radius:9px;padding:7px 10px}.mk-ai-hint{padding:10px 14px;background:#f8f6f0;color:#596273;font-size:11px;line-height:1.5}.mk-ai-messages{padding:13px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px;background:#f7f8fb}.mk-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.mk-ai-msg.bot{background:white;border:1px solid #e8ebf1;align-self:flex-start;border-bottom-left-radius:4px}.mk-ai-msg.user{background:#172641;color:white;align-self:flex-end;border-bottom-right-radius:4px}.mk-ai-compose{padding:10px;display:flex;gap:8px;border-top:1px solid #edf0f4;background:white}.mk-ai-compose textarea{resize:none;min-height:43px;max-height:100px;flex:1;border:1px solid #dfe4ec;border-radius:12px;padding:10px;font-size:13px;outline:none}.mk-ai-compose button{background:#d9b66e;color:#182338;border-radius:12px;padding:0 15px;font-weight:800}.mk-ai-compose button:disabled{opacity:.55}.mk-ai-quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px;background:#f7f8fb}.mk-ai-quick button{font-size:11px;background:white;border:1px solid #e2e6ed;border-radius:99px;padding:6px 9px;color:#354258}
+@media(max-width:480px){.mk-ai-fab{right:13px;bottom:14px}.mk-ai-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 88px))}}
+
 </style>
 </head>
 <body>
@@ -439,6 +446,16 @@
  </main>
 </div>
 <div id="toast" class="toast hidden" role="status"></div>
+
+<button id="mkAssistantFab" class="mk-ai-fab" type="button" onclick="toggleMKAssistant(true)" aria-label="Open AI Business Assistant">✨ <span>AI Assistant</span></button>
+<section id="mkAssistantPanel" class="mk-ai-panel" aria-label="MK AI Business Assistant">
+ <div class="mk-ai-head"><div><b>✨ MK AI Business Assistant</b><small id="mkAiSubtitle">Your business helper · Meesho focused</small></div><button type="button" onclick="toggleMKAssistant(false)" aria-label="Close assistant">✕</button></div>
+ <div class="mk-ai-hint" id="mkAiHint">Your business data is used only to answer this chat. AI suggestions may be wrong; verify before acting. It cannot change or publish anything.</div>
+ <div id="mkAiMessages" class="mk-ai-messages"><div class="mk-ai-msg bot" id="mkAiWelcome">Namaste! Main MK Trader Hub ka AI assistant hoon. Products, stock, orders, sales ya Meesho listing ke baare mein poochhiye.</div></div>
+ <div class="mk-ai-quick"><button type="button" onclick="mkAiQuick('Mere products aur stock ka summary batao')">Stock summary</button><button type="button" onclick="mkAiQuick('Meri recent sales aur orders ka summary batao')">Orders & sales</button><button type="button" onclick="mkAiQuick('Meesho ke liye listing kaise improve karun?')">Meesho tips</button></div>
+ <form class="mk-ai-compose" onsubmit="sendMKAssistant(event)"><textarea id="mkAiInput" rows="1" maxlength="1500" placeholder="Yahan apna sawal likhein..." aria-label="Ask MK AI Assistant"></textarea><button id="mkAiSend" type="submit">Send</button></form>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js">
 function buildAIFashionPrompt(){
  const p=products.find(x=>x.id===$('reelProduct')?.value);
@@ -1220,6 +1237,38 @@ async function initPublicStore(){
   if(shopChoice&&data.products?.length)renderShopChoice(data,data.products[0]);else renderPublicStore(data,productId);
  }catch(error){console.error(error);$('storeEmpty').hidden=false;$('storeEmpty').textContent='We could not load the store right now. Please refresh in a moment.'}
 }
+
+let mkAiHistory=[],mkAiBusy=false;
+function toggleMKAssistant(open){const panel=$('mkAssistantPanel');if(!panel)return;panel.classList.toggle('open',!!open);if(open)setTimeout(()=>$('mkAiInput')?.focus(),80)}
+function mkAiAddMessage(text,who='bot'){const el=document.createElement('div');el.className='mk-ai-msg '+who;el.textContent=text;$('mkAiMessages').appendChild(el);$('mkAiMessages').scrollTop=$('mkAiMessages').scrollHeight;return el}
+function mkAiQuick(text){$('mkAiInput').value=text;sendMKAssistant()}
+function mkAiContext(){
+ const active=products.filter(p=>p.status!=='archived');
+ const validOrders=orders.filter(o=>o.order_status!=='cancelled');
+ const totalSales=validOrders.reduce((n,o)=>n+Number(o.total_amount||0),0);
+ const income=transactions.filter(t=>t.type==='income').reduce((n,t)=>n+Number(t.amount||0),0);
+ const expenses=transactions.filter(t=>t.type==='expense').reduce((n,t)=>n+Number(t.amount||0),0);
+ return {summary:{product_count:active.length,total_stock:active.reduce((n,p)=>n+Number(p.stock_qty||0),0),order_count:validOrders.length,total_sales:totalSales,income,expenses,net_account_balance:income-expenses,low_stock_count:active.filter(p=>Number(p.stock_qty||0)<=5).length},products:active.slice(0,80).map(p=>({title:p.title,sku:p.sku,category:p.category,fabric:p.fabric,color:p.color,stock:Number(p.stock_qty||0),selling_price:Number(p.selling_price||0)})),recent_orders:validOrders.slice(0,12).map(o=>({platform:o.platform,status:o.order_status,total:Number(o.total_amount||0),date:o.created_at})),listing_drafts:listings.slice(0,10).map(x=>({platform:x.platform,title:x.title,status:x.status}))};
+}
+async function sendMKAssistant(event){
+ if(event?.preventDefault)event.preventDefault();
+ const input=$('mkAiInput'),message=input.value.trim();
+ if(!message||mkAiBusy)return;
+ if(!user||!workspace||!db){mkAiAddMessage('Pehle apne business account mein sign in karein.');return}
+ mkAiBusy=true;$('mkAiSend').disabled=true;input.value='';
+ mkAiAddMessage(message,'user');mkAiHistory.push({role:'user',text:message});
+ const waiting=mkAiAddMessage('Soch raha hoon…','bot');
+ try{
+  const language=$('appLanguage')?.value||'hi';
+  const {data,error}=await db.functions.invoke('business-assistant',{body:{workspace_id:workspace.id,language,message,history:mkAiHistory.slice(-8,-1),context:mkAiContext()}});
+  if(error)throw new Error(error.message||'AI assistant request failed.');
+  if(data?.error)throw new Error(data.error);
+  const answer=String(data?.answer||'Is sawal ka jawab abhi nahi mil saka.').slice(0,5000);
+  waiting.textContent=answer;mkAiHistory.push({role:'assistant',text:answer});
+ }catch(err){waiting.textContent='Maaf kijiye, abhi jawab nahi aa saka: '+(err.message||'Connection error');mkAiHistory.pop()}
+ finally{mkAiBusy=false;$('mkAiSend').disabled=false;input.focus();$('mkAiMessages').scrollTop=$('mkAiMessages').scrollHeight}
+}
+
 async function init(){if(!window.supabase?.createClient){setAuthMessage('Could not load the secure connection library. Check internet and refresh.',true);return}if($('txDate'))$('txDate').value=localDateInput();db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error}=await db.auth.getSession();if(error){setAuthMessage(error.message,true);return}if(data.session)await startWorkspace(data.session.user);db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user&&!user)setTimeout(()=>startWorkspace(session.user),0);if(event==='SIGNED_OUT'){user=null;workspace=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden')}})}
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
