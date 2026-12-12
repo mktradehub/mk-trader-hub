@@ -305,6 +305,9 @@
     </div>
     <div class="toolbar"><button class="btn dark" type="button" onclick="buildAIFashionPrompt()">Create AI fashion prompt</button><button class="btn soft" type="button" onclick="copyAIFashionPrompt()">Copy prompt</button><button class="btn soft" type="button" onclick="openGoogleFlowForFashion()">Open Google Flow</button></div>
     <div class="field"><label for="aiFashionPrompt">Ready-to-use AI video prompt</label><textarea id="aiFashionPrompt" class="ai-prompt" rows="8" readonly placeholder="Create the prompt after selecting a product."></textarea></div>
+    <div class="notice"><b>All catalogue poses:</b> Pehle upar Auto Reel Maker mein product ki saved photos load karein. Neeche ek click se har pose ke liye alag AI video prompt banega.</div>
+    <div class="toolbar"><button class="btn dark" type="button" onclick="buildAIFashionPromptPack()">Generate prompts for all loaded poses</button><button class="btn soft" type="button" onclick="copyAIFashionPromptPack()">Copy all pose prompts</button></div>
+    <div class="field"><label for="aiFashionPromptPack">AI prompt pack · one prompt per catalogue pose</label><textarea id="aiFashionPromptPack" class="ai-prompt" rows="12" readonly placeholder="Load 2–10 catalogue photos, then generate all pose prompts here."></textarea></div>
     <div class="notice"><b>Free-first:</b> Google Flow currently lists 50 daily credits for non-subscribers; generation limits and model costs vary, and free video access may be restricted at peak times. India may show a visible AI watermark. We will not connect any paid API or start a subscription.</div>
     <p id="aiFashionStatus" class="muted">Select your product above, then create the prompt. In Flow, choose image-to-video / frames-to-video and upload the original catalogue image.</p>
    </div>
@@ -373,6 +376,36 @@ function buildAIFashionPrompt(){
  $('aiFashionPrompt').value=prompt;$('aiFashionStatus').textContent='Prompt ready for '+title+'. Copy it, open Google Flow, upload the original catalogue photo and select image-to-video.';return prompt;
 }
 async function copyAIFashionPrompt(){const value=$('aiFashionPrompt')?.value||buildAIFashionPrompt();if(!value)return;try{await navigator.clipboard.writeText(value);toast('AI fashion prompt copied.')}catch(e){$('aiFashionPrompt').focus();$('aiFashionPrompt').select();toast('Prompt select ho gaya. Copy button / Ctrl+C use karein.')}}
+function buildAIFashionPromptPack(){
+ const p=products.find(x=>x.id===$('reelProduct')?.value);
+ if(!p){toast('Pehle product select karein.',true);return}
+ if(autoReelPhotos.length<2){toast('Pehle Auto Reel Maker mein 2–10 saved ya uploaded catalogue photos load karein.',true);return}
+ const title=p.title||'Indian saree',fabric=p.fabric||'as shown in each reference image',colour=p.color||'exact colour shown in each reference image',duration=$('aiFashionDuration')?.value||'8 seconds';
+ const scenes=[
+  'Full-body luxury runway walk toward camera, then pause and display the pallu naturally.',
+  'Slow graceful half-turn from front to side, clearly showing the complete saree drape and border.',
+  'Elegant close-up detail of the exact zari border and fabric texture, then gently reveal the full outfit.',
+  'Model takes two graceful steps and makes a soft pallu presentation; natural cloth movement only.',
+  'Three-quarter side pose followed by a gentle turn to show the back drape without changing the garment.',
+  'A refined editorial pose with a subtle camera push-in; model gently adjusts the pallu while keeping it visible.',
+  'Full-length standing pose, a slow natural turn and a confident final runway stance.',
+  'A premium showroom reveal: model walks into soft light and displays the saree front and pallu.'
+ ];
+ const prompts=autoReelPhotos.map((item,i)=>{
+  const scene=scenes[i%scenes.length];
+  return 'POSE '+(i+1)+' — '+(item.label||'Catalogue photo '+(i+1))+'\n'+
+  'Create a photorealistic premium Indian ethnic-fashion video, vertical 9:16, '+duration+'. Use ONLY the separately uploaded catalogue photo for pose '+(i+1)+' as the exact visual reference. Show one elegant adult Indian fashion model wearing '+title+'. Fabric: '+fabric+'. Colour: '+colour+'. '+scene+' Cinematic premium showroom lighting, realistic skin, hands and fabric physics, smooth stabilized camera movement, graceful natural body movement and realistic saree/pallu motion. CRITICAL: preserve the exact saree colour, print, zari, border, motifs, blouse design, pleats, drape and proportions visible in this reference photo. Do not redesign, recolour, invent embroidery, add text/logos, add people, or change jewellery in a way that covers the saree. Keep the entire saree visible. No slideshow, no still-photo pan, no collage, no garment morphing.';
+ }).join('\n\n'+'—'.repeat(18)+'\n\n');
+ $('aiFashionPromptPack').value=prompts;
+ $('aiFashionStatus').textContent=prompts.split('POSE ').length-1+' alag pose prompts ready. Flow mein har prompt ke saath usi number ki original photo upload karein; phir clips ko Reel Maker mein combine karein.';
+ toast(autoReelPhotos.length+' catalogue pose prompts ready.');
+ return prompts;
+}
+async function copyAIFashionPromptPack(){
+ const value=$('aiFashionPromptPack')?.value||buildAIFashionPromptPack();if(!value)return;
+ try{await navigator.clipboard.writeText(value);toast('All pose prompts copied.')}
+ catch(e){$('aiFashionPromptPack').focus();$('aiFashionPromptPack').select();toast('Prompt pack select ho gaya; Copy use karein.')}
+}
 function openGoogleFlowForFashion(){if(!$('aiFashionPrompt')?.value&&!buildAIFashionPrompt())return;window.open('https://labs.google/fx/tools/flow','_blank','noopener');$('aiFashionStatus').textContent='Google Flow khul gaya. Image-to-video choose karein, original Meesho catalogue photo upload karein, copied prompt paste karein. Free video availability account/region/time par depend karti hai.'}
 
 </script>
@@ -611,7 +644,7 @@ async function createAutoInstagramReel(){
   function paintFinal(){const img=autoReelPhotos[autoReelPhotos.length-1].img,w=canvas.width,h=canvas.height;drawReelPhotoFrame(ctx,img,w,h,1);drawReelText(ctx,w,h)}
   function drawReelText(c,w,h){const grad=c.createLinearGradient(0,h*.52,0,h);grad.addColorStop(0,'rgba(10,17,30,0)');grad.addColorStop(1,'rgba(10,17,30,.96)');c.fillStyle=grad;c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#e6c783';c.font='bold 19px Arial';c.fillText('MK TRADER HUB',34,h-190);c.fillStyle='#fff';c.font='bold 34px Arial';wrapAutoReelText(c,$('autoReelTitle').value||'Premium Saree',34,h-142,w-68,42,2);const price=$('autoReelPrice').value.trim();if(price){c.fillStyle='#f0d79f';c.font='bold 26px Arial';c.fillText(price,34,h-54)}c.fillStyle='#fff';c.font='bold 20px Arial';c.textAlign='right';c.fillText('SHOP NOW  →',w-34,h-54)}
   function drawFrame(timestamp){const elapsed=Math.min(total,timestamp-startTime),index=Math.min(autoReelPhotos.length-1,Math.floor(elapsed/perPhoto)),local=(elapsed-index*perPhoto)/perPhoto,item=autoReelPhotos[index],img=item.img,w=canvas.width,h=canvas.height;drawReelPhotoFrame(ctx,img,w,h,local);
-   if(index<autoReelPhotos.length-1&&local>.84){const alpha=(local-.84)/.16,next=autoReelPhotos[index+1].img;ctx.globalAlpha=Math.min(1,alpha);drawReelPhotoFrame(ctx,next,w,h,alpha);ctx.globalAlpha=1}
+   if(index<autoReelPhotos.length-1&&local>.78){const alpha=Math.min(1,(local-.78)/.22),next=autoReelPhotos[index+1].img;ctx.save();ctx.globalAlpha=alpha;drawReelPhotoFrame(ctx,next,w,h,alpha);ctx.restore();const sweep=Math.max(0,1-Math.abs(alpha-.5)*2);const glow=ctx.createLinearGradient(w*(alpha-.22),0,w*(alpha+.12),h);glow.addColorStop(0,'rgba(255,255,255,0)');glow.addColorStop(.5,'rgba(255,244,218,'+(sweep*.13)+')');glow.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)}
    drawReelText(ctx,w,h);$('autoReelStatus').textContent='Reel ban rahi hai… '+Math.min(100,Math.round(elapsed/total*100))+'%';
    if(elapsed<total)requestAnimationFrame(drawFrame);else{paintFinal();setTimeout(()=>recorder.stop(),250)}
   }
