@@ -494,7 +494,7 @@ function generateInstagramReelDraft(){
  const details=[fabric,color,category].filter(Boolean).join(' · ');
  const hook='Aapke look ko de elegant touch ✨';
  const plan=['0–3 sec: Saree ka full front view dikhayein. On-screen text: '+title+'.','3–6 sec: Pallu, border aur design ka close-up dikhayein.','6–10 sec: Saree ko drape karke natural movement/video dikhayein.','10–13 sec: Fabric aur colour ka clear close-up. '+(details?'Text: '+details+'.':''),'13–15 sec: MK Trader Hub logo + “Shop Now” + “Link in bio”.'].join('\n');
- const caption='✨ '+title+'\n'+(details?details+'\n':'')+'\nApne style mein laayein traditional elegance.\n🛍️ Shop Now — link in bio\n\n#MKTraderHub #SareeLove #SareeCollection #EthnicWear #IndianFashion #SareeStyle';
+ const meeshoUrl=safeShopUrl(p.platform_prices?.meesho_url),shopUrl=reelShopUrl(p);const caption='✨ '+title+'\n'+(details?details+'\n':'')+'\nApne style mein laayein traditional elegance.\n🛍️ Shop Now — link in bio\n'+(meeshoUrl?'Meesho product: '+meeshoUrl+'\n':'')+'MK Trader Hub shop link: '+shopUrl+'\n\n#MKTraderHub #SareeLove #SareeCollection #EthnicWear #IndianFashion #SareeStyle';
  $('igReelHook').value=hook;$('igReelPlan').value=plan;$('igReelCaption').value=caption;
  toast('Instagram Reel draft ready. Review product details before posting.');
 }
