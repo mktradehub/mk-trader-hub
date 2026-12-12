@@ -1246,8 +1246,8 @@ function mkAiContext(){
  const active=products.filter(p=>p.status!=='archived');
  const validOrders=orders.filter(o=>o.order_status!=='cancelled');
  const totalSales=validOrders.reduce((n,o)=>n+Number(o.total_amount||0),0);
- const income=transactions.filter(t=>t.type==='income').reduce((n,t)=>n+Number(t.amount||0),0);
- const expenses=transactions.filter(t=>t.type==='expense').reduce((n,t)=>n+Number(t.amount||0),0);
+ const income=transactions.filter(t=>t.transaction_type==='income').reduce((n,t)=>n+Number(t.amount||0),0);
+ const expenses=transactions.filter(t=>t.transaction_type==='expense').reduce((n,t)=>n+Number(t.amount||0),0);
  return {summary:{product_count:active.length,total_stock:active.reduce((n,p)=>n+Number(p.stock_qty||0),0),order_count:validOrders.length,total_sales:totalSales,income,expenses,net_account_balance:income-expenses,low_stock_count:active.filter(p=>Number(p.stock_qty||0)<=5).length},products:active.slice(0,80).map(p=>({title:p.title,sku:p.sku,category:p.category,fabric:p.fabric,color:p.color,stock:Number(p.stock_qty||0),selling_price:Number(p.selling_price||0)})),recent_orders:validOrders.slice(0,12).map(o=>({platform:o.platform,status:o.order_status,total:Number(o.total_amount||0),date:o.created_at})),listing_drafts:listings.slice(0,10).map(x=>({platform:x.platform,title:x.title,status:x.status}))};
 }
 async function sendMKAssistant(event){
