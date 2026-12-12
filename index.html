@@ -579,11 +579,15 @@ async function saveReelPhotosToProduct(){
  }catch(e){if(paths.length)await db.storage.from('mk-product-images').remove(paths);toast('Gallery save nahi hui: '+(e.message||'Please try again.'),true)}
 }
 function drawReelPhotoFrame(c,img,w,h,progress=0){
- c.fillStyle='#111827';c.fillRect(0,0,w,h);
- const cover=Math.max(w/img.width,h/img.height),bw=img.width*cover,bh=img.height*cover;
- c.save();c.filter='blur(22px) brightness(.48)';c.globalAlpha=.9;c.drawImage(img,(w-bw)/2,(h-bh)/2,bw,bh);c.restore();
- const fit=Math.min((w*.94)/img.width,(h*.76)/img.height)*(1+Math.min(1,progress)*.035),dw=img.width*fit,dh=img.height*fit;
- const drift=Math.sin(progress*Math.PI)*10;c.drawImage(img,(w-dw)/2+drift,(h-dh)/2-18,dw,dh);
+ const p=Math.max(0,Math.min(1,progress)),cover=Math.max(w/img.width,h/img.height),bw=img.width*cover,bh=img.height*cover;
+ c.fillStyle='#101522';c.fillRect(0,0,w,h);
+ c.save();c.filter='blur(28px) brightness(.38) saturate(.82)';c.globalAlpha=.92;c.drawImage(img,(w-bw)/2,(h-bh)/2,bw,bh);c.restore();
+ // Slow cinematic Ken-Burns camera move while keeping the complete product image visible.
+ const fit=Math.min((w*.96)/img.width,(h*.79)/img.height)*(1.035+p*.105),dw=img.width*fit,dh=img.height*fit;
+ const phase=p*Math.PI,side=(Math.floor(progress*10)%2===0?1:-1),dx=Math.sin(phase*.72)*w*.026*side,dy=Math.cos(phase*.8)*h*.018;
+ const x=(w-dw)/2+dx,y=(h-dh)/2-12+dy;
+ c.save();c.shadowColor='rgba(0,0,0,.42)';c.shadowBlur=24;c.shadowOffsetY=12;c.drawImage(img,x,y,dw,dh);c.restore();
+ const vignette=c.createRadialGradient(w/2,h*.43,h*.18,w/2,h*.43,h*.78);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.28)');c.fillStyle=vignette;c.fillRect(0,0,w,h);
 }
 function drawAutoReelPreview(){
  const canvas=$('autoReelCanvas'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.fillStyle='#101a2d';ctx.fillRect(0,0,w,h);
