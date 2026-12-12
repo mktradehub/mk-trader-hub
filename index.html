@@ -666,6 +666,7 @@ async function saveProduct(){
    if(existingImage)savedImage=await db.from('product_images').update({image_url:path,image_type:'storage'}).eq('id',existingImage.id).eq('workspace_id',workspace.id);
    else savedImage=await db.from('product_images').insert({workspace_id:workspace.id,product_id:productId,image_url:path,image_type:'storage'});
    if(savedImage.error)throw savedImage.error;
+   images=images.filter(x=>x.product_id!==productId).concat([{product_id:productId,image_url:path,image_type:'storage'}]);
    if(existingImage?.image_type==='storage'&&existingImage.image_url!==path)await db.storage.from('mk-product-images').remove([existingImage.image_url]);
   }catch(photoError){console.warn('AI source photo could not be saved:',photoError);toast('Product saved, but source photo could not be stored: '+(photoError.message||'storage error'),true)}
  }
