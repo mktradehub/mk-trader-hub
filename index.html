@@ -175,7 +175,7 @@
     <img id="dashboardShowcaseImage" class="dashboard-showcase-image" alt="Premium saree collection from MK Trader Hub" hidden>
     <div id="dashboardShowcaseEmpty" class="dashboard-showcase-empty" aria-hidden="true">THE SAREE EDIT</div>
     <div class="dashboard-showcase-copy"><div class="dashboard-showcase-kicker">MK TRADER HUB · PREMIUM COLLECTION</div><h2 id="dashboardShowcaseTitle">A showroom experience, made for timeless elegance.</h2><p id="dashboardShowcaseText">Explore beautiful sarees, carefully presented with style, quality and trust.</p><span id="dashboardShowcaseProduct" class="dashboard-showcase-product">FASHION · QUALITY · TRUST</span></div>
-    <div class="dashboard-showcase-upload"><button class="btn" type="button" onclick="document.getElementById('dashboardShowroomVideoFile').click()">＋ Add showroom opening video</button><input id="dashboardShowroomVideoFile" type="file" accept="video/mp4,image/gif,.mp4,.gif" hidden onchange="uploadDashboardShowroomVideo(this.files)"><span id="dashboardShowroomVideoStatus" class="dashboard-showcase-upload-status">Upload once; it will play automatically after login.</span></div>
+    <div class="dashboard-showcase-upload"><button class="btn" type="button" onclick="document.getElementById('dashboardShowroomVideoFile').click()">＋ Add showroom opening video</button><input id="dashboardShowroomVideoFile" type="file" accept="video/mp4,image/png,image/jpeg,image/webp,.mp4,.png,.jpg,.jpeg,.webp" hidden onchange="uploadDashboardShowroomVideo(this.files)"><span id="dashboardShowroomVideoStatus" class="dashboard-showcase-upload-status">Upload once; it will play automatically after login.</span></div>
     <div id="dashboardShowcaseDots" class="dashboard-showcase-dots" aria-label="Collection slides"></div>
    </section>
    <div class="panel founder-intro-panel"><div class="panel-head"><h2>🎬 MK TRADER STUDIO · Founder Intro</h2><span class="badge gold">15-second brand film</span></div><p class="muted">Premium cinematic showroom introduction. Generate four scene prompts, create short clips in Google Flow, then combine them in Reels Studio. Founder and Managing Director names are fixed in the brand sequence.</p><div class="notice"><b>Scene sequence:</b> Showroom exterior → camera enters luxury saree showroom → saree fabric close-ups → Founder: Abid Raza Malik → Managing Director: Mohammad Asjad Malik → MK TRADER STUDIO logo.</div><div class="toolbar"><button class="btn dark" type="button" onclick="buildFounderIntroPrompts()">Create intro video prompts</button><button class="btn soft" type="button" onclick="copyFounderIntroPrompts()">Copy all prompts</button><button class="btn soft" type="button" onclick="showPage('reels')">Open video maker</button></div><div class="field"><label for="founderIntroPrompts">Four cinematic video prompts</label><textarea id="founderIntroPrompts" rows="12" readonly placeholder="Tap Create intro video prompts…"></textarea></div><p id="founderIntroStatus" class="muted">Use 4 separate 4–6 second clips in Google Flow. Download them and combine them in Reels Studio. Video generation is not automatic and free availability depends on Google Flow.</p></div>
@@ -653,35 +653,38 @@ async function loadDashboardShowroomVideo(){
  try{
   const {data,error}=await db.storage.from('mk-storefront-images').list(workspace.id,{search:'showroom-intro'});
   if(error)throw error;
-  const files=data||[],mp4=files.find(file=>file.name==='showroom-intro.mp4'),animated=files.find(file=>file.name==='showroom-intro.gif');
+  const files=data||[],mp4=files.find(file=>file.name==='showroom-intro.mp4'),still=files.find(file=>/^showroom-intro\\.(png|jpg|jpeg|webp)$/i.test(file.name)),animated=files.find(file=>file.name==='showroom-intro.gif');
   if(mp4){
    const path=workspace.id+'/showroom-intro.mp4',publicUrl=db.storage.from('mk-storefront-images').getPublicUrl(path).data.publicUrl;
    gif.hidden=true;video.src=publicUrl+'?v='+encodeURIComponent(mp4.updated_at||'latest');video.hidden=false;
    $('dashboardShowcaseImage').hidden=true;$('dashboardShowcaseEmpty').hidden=true;
    const playResult=video.play();if(playResult&&typeof playResult.catch==='function')playResult.catch(()=>{video.controls=true;$('dashboardShowroomVideoStatus').textContent='Tap play if automatic playback is blocked by your browser.'});
-  }else if(animated){
-   const path=workspace.id+'/showroom-intro.gif',publicUrl=db.storage.from('mk-storefront-images').getPublicUrl(path).data.publicUrl;
-   video.pause();video.hidden=true;video.removeAttribute('src');video.load();gif.src=publicUrl+'?v='+encodeURIComponent(animated.updated_at||'latest');gif.hidden=false;
+  }else if(still||animated){
+   const file=still||animated,ext=file.name.split('.').pop().toLowerCase(),path=workspace.id+'/showroom-intro.'+ext,publicUrl=db.storage.from('mk-storefront-images').getPublicUrl(path).data.publicUrl;
+   video.pause();video.hidden=true;video.removeAttribute('src');video.load();gif.src=publicUrl+'?v='+encodeURIComponent(file.updated_at||'latest');gif.hidden=false;
    $('dashboardShowcaseImage').hidden=true;$('dashboardShowcaseEmpty').hidden=true;
   }
- }catch(error){console.warn('Showroom video could not be loaded:',error)}
+ }catch(error){console.warn('Showroom media could not be loaded:',error)}
 }
 async function uploadDashboardShowroomVideo(files){
  const file=files&&files[0];if(!file)return;
  const status=$('dashboardShowroomVideoStatus');
  if(!workspace||!user){toast('Please sign in first.',true);return}
- const isGif=file.type==='image/gif'||file.name.toLowerCase().endsWith('.gif');const isMp4=file.type==='video/mp4'||file.name.toLowerCase().endsWith('.mp4');if(!isGif&&!isMp4){toast('Please choose an MP4 video or animated GIF.',true);return}
- if(file.size>50*1024*1024){toast('Video 50 MB se chhota hona chahiye.',true);return}
- status.textContent='Uploading video to your workspace…';
+ const name=file.name.toLowerCase(),type=file.type.toLowerCase();
+ const ext=type==='video/mp4'||name.endsWith('.mp4')?'mp4':type==='image/png'||name.endsWith('.png')?'png':type==='image/jpeg'||name.endsWith('.jpg')||name.endsWith('.jpeg')?'jpg':type==='image/webp'||name.endsWith('.webp')?'webp':null;
+ if(!ext){toast('Please choose PNG, JPG, WebP image or MP4 video. GIF is not enabled in this storage bucket.',true);return}
+ if(file.size>50*1024*1024){toast('File 50 MB se chhoti honi chahiye.',true);return}
+ status.textContent='Uploading showroom media to your workspace…';
  try{
-  const ext=isGif?'gif':'mp4',other=workspace.id+'/showroom-intro.'+(isGif?'mp4':'gif'),path=workspace.id+'/showroom-intro.'+ext;
-  await db.storage.from('mk-storefront-images').remove([other]);
-  const {error}=await db.storage.from('mk-storefront-images').upload(path,file,{upsert:true,contentType:isGif?'image/gif':'video/mp4',cacheControl:'3600'});
+  const path=workspace.id+'/showroom-intro.'+ext,others=['mp4','png','jpg','webp','gif'].filter(x=>x!==ext).map(x=>workspace.id+'/showroom-intro.'+x);
+  await db.storage.from('mk-storefront-images').remove(others);
+  const contentType=ext==='mp4'?'video/mp4':ext==='jpg'?'image/jpeg':'image/'+ext;
+  const {error}=await db.storage.from('mk-storefront-images').upload(path,file,{upsert:true,contentType,cacheControl:'3600'});
   if(error)throw error;
-  status.textContent='Video saved. It will play automatically whenever you open the dashboard.';
+  status.textContent='Showroom media saved. It will appear automatically whenever you open the dashboard.';
   const video=$('dashboardShowcaseVideo');video.pause();video.removeAttribute('src');video.load();$('dashboardShowcaseGif').hidden=true;$('dashboardShowcaseGif').removeAttribute('src');
-  await loadDashboardShowroomVideo();toast('Showroom opening video saved.');
- }catch(error){status.textContent='Upload failed: '+(error.message||'Please try again.');toast('Video upload failed: '+(error.message||'Please try again.'),true)}
+  await loadDashboardShowroomVideo();toast('Showroom media saved.');
+ }catch(error){status.textContent='Upload failed: '+(error.message||'Please try PNG or JPG if this bucket blocks GIF.');toast('Showroom upload failed: '+(error.message||'Please try PNG or JPG.'),true)}
  finally{$('dashboardShowroomVideoFile').value=''}
 }
 function finishDashboardShowroomVideo(){
