@@ -112,6 +112,20 @@
 .mk-ai-panel{min-height:0;min-width:0}.mk-ai-messages{min-height:0;min-width:0;flex:1 1 auto;overscroll-behavior:contain}.mk-ai-msg{display:block;flex:0 0 auto;min-width:0;width:fit-content;max-width:92%;height:auto;max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.6}.mk-ai-msg.bot,.mk-ai-msg.user{min-height:0}
 @media(max-width:480px){.mk-ai-fab{right:13px;bottom:14px}.mk-ai-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 88px))}}
 
+
+/* Full-screen royal showroom opening */
+.mk-showroom-opening{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#080b13;color:#f6dfaa;animation:mkShowroomIn .7s ease both}
+.mk-showroom-opening>img,.mk-showroom-opening>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mk-showroom-shade{position:absolute;inset:0;background:linear-gradient(180deg,#080b1355,#080b1330 42%,#080b13b8)}
+.mk-showroom-brand{position:relative;z-index:2;text-align:center;padding:24px;width:min(92vw,700px);text-shadow:0 3px 18px #000}
+.mk-showroom-crown{font-size:clamp(42px,10vw,76px);line-height:1;color:#f5d17d}
+.mk-showroom-name{font:900 clamp(32px,8vw,66px) Georgia,serif;letter-spacing:.09em;color:#ffe4a1}
+.mk-showroom-tag{margin-top:12px;font:600 clamp(11px,2.6vw,16px) Georgia,serif;letter-spacing:.25em;color:#fff0c9}
+.mk-showroom-line{height:1px;width:min(70%,280px);margin:22px auto;background:linear-gradient(90deg,transparent,#f3ce78,transparent)}
+.mk-showroom-enter{font:600 12px Manrope,sans-serif;letter-spacing:.28em;color:#fff5dc}
+.mk-showroom-skip{position:absolute;z-index:3;right:18px;top:calc(env(safe-area-inset-top,0px) + 18px);border:1px solid #f1d18a99;border-radius:30px;background:#080b1377;color:#fff0c9;padding:10px 17px;font-weight:700}
+.mk-showroom-opening.closing{animation:mkShowroomOut .45s ease both;pointer-events:none}
+@keyframes mkShowroomIn{from{opacity:0}to{opacity:1}}@keyframes mkShowroomOut{to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body>
@@ -647,24 +661,32 @@ function renderDashboardShowcase(){
  dots.innerHTML=dashboardShowcaseItems.map((p,i)=>'<button type="button" aria-label="Show collection slide '+(i+1)+'" onclick="showDashboardShowcaseSlide('+i+')"></button>').join('');
  show(0);if(dashboardShowcaseItems.length>1)dashboardShowcaseTimer=window.setInterval(()=>show((dashboardShowcaseIndex+1)%dashboardShowcaseItems.length),5000);
 }
+function closeShowroomOpening(){
+ const layer=document.getElementById('mkShowroomOpening');if(!layer)return;
+ const v=layer.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load()}
+ layer.classList.add('closing');window.setTimeout(()=>layer.remove(),450);
+}
+function showShowroomOpening(url,isVideo){
+ let layer=document.getElementById('mkShowroomOpening');if(layer)layer.remove();
+ layer=document.createElement('div');layer.id='mkShowroomOpening';layer.className='mk-showroom-opening';
+ const media=isVideo?'<video autoplay muted playsinline preload="auto"></video>':'<img alt="MK Trader Hub royal showroom opening">';
+ layer.innerHTML=media+'<div class="mk-showroom-shade"></div><div class="mk-showroom-brand"><div class="mk-showroom-crown">♛</div><div class="mk-showroom-name">MK TRADER HUB</div><div class="mk-showroom-tag">PREMIUM SAREE COLLECTION</div><div class="mk-showroom-line"></div><div class="mk-showroom-enter">YOUR FASHION · OUR PRIDE</div></div><button type="button" class="mk-showroom-skip" aria-label="Skip showroom intro">Skip ›</button>';
+ document.body.appendChild(layer);layer.querySelector('.mk-showroom-skip').addEventListener('click',closeShowroomOpening);
+ if(isVideo){const v=layer.querySelector('video');v.src=url;v.addEventListener('ended',closeShowroomOpening,{once:true});v.addEventListener('error',closeShowroomOpening,{once:true});const p=v.play();if(p&&p.catch)p.catch(()=>{layer.querySelector('.mk-showroom-enter').textContent='Tap Skip to enter your dashboard';});}
+ else{layer.querySelector('img').src=url;window.setTimeout(closeShowroomOpening,7000)}
+}
 async function loadDashboardShowroomVideo(){
  const video=$('dashboardShowcaseVideo');if(!video||!workspace||!db)return;
- const gif=$('dashboardShowcaseGif');
  try{
   const {data,error}=await db.storage.from('mk-storefront-images').list(workspace.id,{search:'showroom-intro'});
   if(error)throw error;
   const files=data||[],mp4=files.find(file=>file.name==='showroom-intro.mp4'),still=files.find(file=>/^showroom-intro\\.(png|jpg|jpeg|webp)$/i.test(file.name)),animated=files.find(file=>file.name==='showroom-intro.gif');
-  if(mp4){
-   const path=workspace.id+'/showroom-intro.mp4',publicUrl=db.storage.from('mk-storefront-images').getPublicUrl(path).data.publicUrl;
-   gif.hidden=true;video.src=publicUrl+'?v='+encodeURIComponent(mp4.updated_at||'latest');video.hidden=false;
-   $('dashboardShowcaseImage').hidden=true;$('dashboardShowcaseEmpty').hidden=true;
-   const playResult=video.play();if(playResult&&typeof playResult.catch==='function')playResult.catch(()=>{video.controls=true;$('dashboardShowroomVideoStatus').textContent='Tap play if automatic playback is blocked by your browser.'});
-  }else if(still||animated){
-   const file=still||animated,ext=file.name.split('.').pop().toLowerCase(),path=workspace.id+'/showroom-intro.'+ext,publicUrl=db.storage.from('mk-storefront-images').getPublicUrl(path).data.publicUrl;
-   video.pause();video.hidden=true;video.removeAttribute('src');video.load();gif.src=publicUrl+'?v='+encodeURIComponent(file.updated_at||'latest');gif.hidden=false;
-   $('dashboardShowcaseImage').hidden=true;$('dashboardShowcaseEmpty').hidden=true;
+  if(mp4||still||animated){
+   const file=mp4||still||animated,ext=file.name.split('.').pop().toLowerCase(),path=workspace.id+'/showroom-intro.'+ext,publicUrl=db.storage.from('mk-storefront-images').getPublicUrl(path).data.publicUrl+'?v='+encodeURIComponent(file.updated_at||'latest');
+   video.pause();video.hidden=true;video.removeAttribute('src');video.load();$('dashboardShowcaseGif').hidden=true;$('dashboardShowcaseImage').hidden=true;$('dashboardShowcaseEmpty').hidden=true;
+   showShowroomOpening(publicUrl,ext==='mp4');
   }
- }catch(error){console.warn('Showroom media could not be loaded:',error)}
+ }catch(error){console.warn('Showroom opening could not be loaded:',error)}
 }
 async function uploadDashboardShowroomVideo(files){
  const file=files&&files[0];if(!file)return;
